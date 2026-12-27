@@ -271,7 +271,7 @@ export function Gate({ role, db, user, refresh, today, insert, update }) {
           </div>
           {visibleQR && (
             <div className="card text-center sheet">
-              <h2>Northbridge · {qr.label}</h2>
+              <h2>Madan Mohan Malaviya University of Technology · {qr.label}</h2>
               <p>{today} · Scan at the gate</p>
               <img className="mx-auto max-w-full w-64" src={qr.img} />
               <button className="btn" onClick={() => window.print()}>

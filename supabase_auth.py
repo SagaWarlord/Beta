@@ -360,6 +360,7 @@ def _student_row_to_profile(row: dict[str, Any]) -> dict[str, Any]:
         "state": row.get("state") or "IN",
         "last_scan_at": _format_ts(row.get("last_scan_at")),
         "admin_id": row.get("admin_id"),
+        "hostel_name": row.get("warden_name") or "-",
         "warden_name": row.get("warden_name") or "-",
         "warden_username": row.get("warden_username") or "-",
     }

@@ -1,4 +1,4 @@
-export const COLLEGE = "Northbridge Institute of Technology";
+export const COLLEGE = "Madan Mohan Malaviya University of Technology";
 export const ROLES = {
   Student: "Udit",
   Warden: "Dr. Meera Nair",

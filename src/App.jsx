@@ -68,7 +68,7 @@ function Login({ done }) {
             <Building2 /> Hostel Connect
           </strong>
           <h1>
-            Northbridge
+            MMMUT
             <br />
             Residences
           </h1>
@@ -348,7 +348,7 @@ export default function App() {
                     ) : (
                       <div className="hero">
                         <div className="relative z-10">
-                          <small>NORTHBRIDGE / {role.toUpperCase()}</small>
+                          <small>MMMUT / {role.toUpperCase()}</small>
                           <h1>
                             Hello,{" "}
                             {user.startsWith("Dr.")
@@ -407,6 +407,15 @@ export default function App() {
                     ["Full name", displayName],
                     ["Roll no. / Login ID", profile.roll_no || uid],
                     ["Room no.", profile.room_no || studentRecord.room || "—"],
+                    [
+                      "Hostel",
+                      (profile.hostel_name && profile.hostel_name !== "-"
+                        ? profile.hostel_name
+                        : null) ||
+                        (profile.warden_name && profile.warden_name !== "-"
+                          ? profile.warden_name
+                          : "—"),
+                    ],
                     [
                       "Block / Floor",
                       profile.block

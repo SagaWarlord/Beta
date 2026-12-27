@@ -282,14 +282,25 @@ export function Table({ title, rows, cols, actions, add }) {
   );
 }
 export const Stats = ({ items }) => (
-  <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+  <div
+    className={`grid grid-cols-2 gap-3 ${
+      items.length === 5 ? "lg:grid-cols-5" : "lg:grid-cols-4"
+    }`}
+  >
     {items.map(([l, v], i) => (
       <div
         key={l}
         className="card border-t-4 stat-card"
         style={{ animationDelay: `${i * 75}ms` }}
       >
-        <div className="text-2xl font-bold">{v}</div>
+        <div
+          className={
+            "font-bold " +
+            (String(v ?? "").length > 10 ? "text-xl leading-tight" : "text-2xl")
+          }
+        >
+          {v}
+        </div>
         <div className="text-slate-600">{l}</div>
       </div>
     ))}

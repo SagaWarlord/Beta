@@ -294,6 +294,7 @@ def build_sqlite_profile(d: dict, u: dict) -> dict:
             "state": (s or {}).get("presence", "IN"),
             "allocation_status": (s or {}).get("status", "Unallocated"),
             "last_scan_at": None,
+            "hostel_name": "Tagore Bhawan",
             "warden_name": "Dr. Meera Nair",
             "warden_username": "admin",
         }

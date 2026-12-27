@@ -1,6 +1,6 @@
 # Hostel Connect • local beta
 
-A single fictional Northbridge hostel for testing. The two imported projects now run through one FastAPI server with a React interface and SQLite. Existing passwords, database records, QR images and Git history were deliberately excluded. No cloud accounts needed.
+A Madan Mohan Malaviya University of Technology (MMMUT) hostel portal for testing. The two imported projects now run through one FastAPI server with a React interface and SQLite. Existing passwords, database records, QR images and Git history were deliberately excluded. No cloud accounts needed.
 
 ## Windows start
 

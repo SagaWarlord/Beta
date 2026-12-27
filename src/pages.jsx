@@ -76,7 +76,7 @@ export function Notifications({ notes, uid, role, update, done, full }) {
   );
 }
 
-function Dashboard({ db, role, user }) {
+function Dashboard({ db, profile = {}, role, user }) {
   const apps = mine(db.applications, role, user),
     comps = mine(db.complaints, role, user),
     fees = mine(db.fees, role, user);
@@ -85,11 +85,20 @@ function Dashboard({ db, role, user }) {
   const tasks = db.tasks.filter((t) => t.owner === user),
     jobs = db.complaints.filter((c) => c.worker === user);
   const me = db.students.find((s) => s.name === user);
+  const hostelName =
+    (profile.hostel_name && profile.hostel_name !== "-"
+      ? profile.hostel_name
+      : null) ||
+    (profile.warden_name && profile.warden_name !== "-"
+      ? profile.warden_name
+      : null) ||
+    HOSTEL;
   const due = sum(fees.filter((f) => f.status === "Due"));
   const view = {
     Student: [
       [
-        ["My room · " + HOSTEL, me?.room],
+        ["My room", profile.room_no || me?.room || "—"],
+        ["Hostel", hostelName],
         ["Applications", apps.length],
         ["Open complaints", comps.filter((c) => c.status !== "Closed").length],
         ["Fees due", rupees(due)],
