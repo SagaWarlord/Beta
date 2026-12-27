@@ -1,0 +1,394 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+:root {
+  font-family: "Inter Variable", sans-serif;
+  color: #182f46;
+  background: #f3f6f8;
+  font-size: 15px;
+}
+body {
+  font-size: 14px;
+}
+h1,
+h2,
+h3,
+b {
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: 29px;
+}
+h2,
+h2.text-lg {
+  font-size: 18px;
+}
+p {
+  color: #53657a;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:hover {
+  filter: brightness(0.93);
+}
+.card,
+.loginbox {
+  background: white;
+  border: 1px solid #dee6ea;
+  border-radius: 17px;
+  padding: 22px;
+  box-shadow: 0 3px 6px #18385804;
+  min-width: 0;
+}
+.inp,
+.btn,
+.btn2 {
+  padding: 10px 14px;
+  border-radius: 9px;
+  border: 1px solid #d6e1e6;
+  color: #193449;
+  font-weight: 520;
+  background: white;
+  font-size: 13px;
+}
+.inp {
+  width: 100%;
+  min-width: 0;
+}
+.inp:focus {
+  outline: 2px solid #52b6a6;
+}
+.btn,
+.btn2 {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: center;
+}
+.btn {
+  color: white;
+  background: #086d64;
+  border-color: transparent;
+}
+.btn2:hover {
+  background: #ebf6f5;
+}
+header.fixed {
+  background: #10293f;
+  padding: 0 22px;
+  height: 64px;
+  gap: 21px;
+}
+header svg {
+  width: 19px;
+}
+header b {
+  font-size: 17px;
+}
+header .inp {
+  background: #ffffff10;
+  border-color: #ffffff20;
+  color: white;
+}
+header .inp::placeholder,
+header .absolute svg {
+  color: #b7cdda;
+}
+aside.fixed {
+  top: 64px;
+  padding-top: 22px;
+  background: #10293f;
+  border: 0;
+}
+aside a {
+  color: #bfd0dd;
+  font-size: 13px;
+  font-weight: 500 !important;
+  align-items: center;
+  border-radius: 10px;
+  margin: 2px 8px;
+  padding: 11px !important;
+  gap: 10px !important;
+}
+aside a:hover {
+  background: #21435a !important;
+}
+aside a.bg-blue-700 {
+  background: #f0fffa;
+  color: #104541;
+}
+aside a svg {
+  height: 19px;
+}
+.workspace {
+  padding: 94px 3.2vw 60px;
+  max-width: 1620px;
+}
+.hero,
+.intro {
+  background:
+    url("./campus.svg") right bottom / auto 100% no-repeat,
+    linear-gradient(113deg, #10283f 12%, #215265 58%, #579d9c);
+  color: white;
+  border-radius: 19px;
+  padding: 32px 36px;
+  overflow: hidden;
+}
+.hero small {
+  letter-spacing: 0.16em;
+  color: #ade0d6;
+  font-weight: 600;
+}
+.hero h1 {
+  font-size: clamp(28px, 3vw, 40px);
+  margin-top: 9px;
+}
+.hero p,
+.intro p {
+  color: #d4e6ea;
+}
+.hero .btn {
+  background: #d1f5e7;
+  color: #103b38;
+}
+.workspace .card.border-t-4 {
+  border: 1px solid #dee6ea !important;
+  border-radius: 15px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: start;
+  justify-content: space-between;
+  gap: 9px;
+}
+.card .text-2xl {
+  font-weight: 630;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  font-size: 23px;
+}
+.card.border-t-4 .text-slate-600 {
+  font-size: 13px;
+}
+.card .bg-blue-700 {
+  background: #12877e;
+}
+.card th {
+  background: #f2f6f8;
+  color: #607183;
+  font-size: 12px;
+  font-weight: 600;
+}
+.card td,
+.card th {
+  padding: 13px;
+}
+.card tr {
+  border-color: #eaf0f2;
+}
+.card tbody tr:hover {
+  background: #f8fbfc;
+}
+.compact td {
+  padding: 6px;
+}
+.card span.rounded {
+  border-radius: 16px;
+  padding: 4px 10px;
+  font-weight: 550;
+  font-size: 12px;
+}
+.welcome {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 4vw;
+  background: linear-gradient(135deg, #d8edea, #f2f5fa 62%, #dce5ec);
+}
+.loginbox {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  max-width: 950px;
+  width: 100%;
+  padding: 10px;
+  border-radius: 26px;
+  box-shadow: 0 25px 80px #13395220;
+}
+.intro {
+  padding: 42px;
+  background-size:
+    115% auto,
+    cover;
+  background-position: center bottom;
+}
+.intro strong {
+  display: flex;
+  gap: 12px;
+  font-size: 17px;
+}
+.intro h1 {
+  margin: 55px 0 12px;
+  font-size: 44px;
+  line-height: 1.06;
+}
+.loginbox form {
+  padding: 45px;
+}
+label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+label .inp {
+  margin-top: 7px;
+  padding: 12px;
+}
+[role="alert"] {
+  color: #a53d27;
+}
+@media (max-width: 1050px) {
+  .hero {
+    background-size:
+      49% auto,
+      cover;
+  }
+  .intro {
+    padding: 25px;
+  }
+  .loginbox form {
+    padding: 30px;
+  }
+}
+@media (max-width: 760px) {
+  .loginbox {
+    grid-template-columns: 1fr;
+    max-width: 450px;
+  }
+  .intro {
+    background-size:
+      52% auto,
+      cover;
+    background-position:
+      120% bottom,
+      center;
+    padding: 20px;
+  }
+  .intro h1 {
+    font-size: 24px;
+    margin: 22px 0 3px;
+  }
+  .intro p {
+    display: none;
+  }
+  .loginbox form {
+    padding: 22px 12px;
+  }
+  header.fixed {
+    gap: 12px;
+    padding: 0 13px;
+  }
+  header > svg {
+    display: none;
+  }
+  .workspace {
+    padding: 80px 14px 45px;
+  }
+  .card {
+    padding: 15px;
+  }
+  .hero {
+    padding: 21px;
+    background-size:
+      53% auto,
+      cover;
+    background-position:
+      112% bottom,
+      center;
+  }
+  .hero h1 {
+    font-size: 26px;
+  }
+  .hero p {
+    font-size: 12px;
+  }
+  .hero .btn {
+    font-size: 12px;
+    padding: 10px;
+  }
+  .workspace .card .text-2xl {
+    font-size: 19px;
+  }
+  .inp {
+    font-size: 14px;
+  }
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .sheet,
+  .sheet * {
+    visibility: visible;
+  }
+  .sheet {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    border: none;
+  }
+  .sheet button {
+    display: none;
+  }
+  .sheet img {
+    width: 135mm;
+  }
+  .workspace {
+    margin: 0 !important;
+    padding: 0;
+  }
+}
+@media (max-width: 680px) {
+  .card table,
+  .card tbody,
+  .card tr {
+    display: block;
+    width: 100%;
+  }
+  .card thead {
+    display: none;
+  }
+  .card tr {
+    padding: 10px 0;
+    border-top: 1px solid #e2eaec;
+    border-bottom: none;
+  }
+  .card td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+    padding: 5px 0;
+  }
+  .card td[data-field]:before {
+    content: attr(data-field);
+    color: #617687;
+    text-transform: capitalize;
+    font-size: 12px;
+  }
+  .card td.actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card td.actions:empty {
+    display: none;
+  }
+  .card .inp {
+    max-width: 100%;
+  }
+}

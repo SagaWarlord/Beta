@@ -1,0 +1,406 @@
+import { useEffect, useState } from "react";
+import {
+  NavLink,
+  Navigate,
+  Route,
+  Routes,
+  useNavigate,
+} from "react-router-dom";
+import {
+  Bell,
+  Bot,
+  Building2,
+  BedDouble,
+  FileText,
+  IndianRupee,
+  LayoutDashboard,
+  LogOut,
+  Megaphone,
+  Menu,
+  Phone,
+  Search,
+  Settings,
+  User,
+  Users,
+  Utensils,
+  Wrench,
+} from "lucide-react";
+import { ACCESS, COLLEGE, MODULES } from "./data";
+import { Modal, ThemeButton } from "./ui";
+import { PAGES, Notifications } from "./pages";
+
+const ICONS = [
+  LayoutDashboard,
+  ScanLine,
+  Users,
+  FileText,
+  BedDouble,
+  Utensils,
+  IndianRupee,
+  Wrench,
+  Megaphone,
+  Phone,
+  Bot,
+];
+import { Gate, api, pending } from "./Gate";
+import { ScanLine, ArrowUpRight } from "lucide-react";
+const gateRoles = ["Security Guard"];
+const choices = {
+  Student: "CS101",
+  Warden: "admin",
+  Administrator: "masteradmin",
+  "Hostel Worker": "worker",
+  "Mess Staff": "staff",
+  "Security Guard": "guard",
+  "Event Coordinator": "coordinator",
+};
+const entry = location.pathname !== "/";
+function Login({ done }) {
+  const [role, pick] = useState(
+      location.pathname === "/admin" ? "Warden" : "Student",
+    ),
+    [error, set] = useState("");
+  return (
+    <main className="welcome">
+      <ThemeButton className="corner" />
+      <div className="loginbox">
+        <div className="intro">
+          <strong>
+            <Building2 /> Hostel Connect
+          </strong>
+          <h1>
+            Northbridge
+            <br />
+            Residences
+          </h1>
+          <p>{COLLEGE}</p>
+        </div>
+        <form
+          key={role}
+          className="space-y-5"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            try {
+              await api("login", Object.fromEntries(new FormData(e.target)));
+              done();
+            } catch (e) {
+              set(e.message);
+            }
+          }}
+        >
+          <div>
+            <h1>Welcome back</h1>
+            <p>Sign in to your hostel account.</p>
+          </div>
+          <label>
+            Account type
+            <select
+              className="inp"
+              value={role}
+              onChange={(e) => {
+                pick(e.target.value);
+                set("");
+              }}
+            >
+              {Object.keys(choices).map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            {role === "Student" ? "Roll number" : "Username"}
+            <input
+              required
+              className="inp"
+              name="id"
+              defaultValue={choices[role]}
+            />
+          </label>
+          <label>
+            Password
+            <input
+              required
+              className="inp"
+              type="password"
+              name="password"
+              placeholder="Enter password"
+            />
+          </label>
+          {error && <p role="alert">{error}</p>}
+          <button className="btn w-full !py-3">
+            Sign in <ArrowUpRight size={18} />
+          </button>
+          <p className="text-xs">Local beta · Sample accounts only</p>
+        </form>
+      </div>
+    </main>
+  );
+}
+export default function App() {
+  const [state, set] = useState(),
+    [error, err] = useState("");
+  const [open, setOpen] = useState(window.innerWidth >= 1024);
+  const [q, setQ] = useState(""),
+    [panel, setPanel] = useState(""),
+    [bell, setBell] = useState(false);
+  const nav = useNavigate();
+  async function refresh() {
+    try {
+      set(await api("state"));
+      err("");
+    } catch (e) {
+      if (e.message === "Sign in again") {
+        set(null);
+        setPanel("");
+        setBell(false);
+        setQ("");
+      } else err(e.message);
+    }
+  }
+  useEffect(() => {
+    if(entry && !location.hash) nav("/gate");
+    refresh();
+    const timer = setInterval(refresh, 8000);
+    return () => clearInterval(timer);
+  }, []);
+  if (state === undefined)
+    return <div className="p-10">{error || "Opening campus…"}</div>;
+  if (!state)
+    return (
+      <Login
+        done={() => {
+          nav(entry || pending ? "/gate" : "/");
+          refresh();
+        }}
+      />
+    );
+  const {
+    db,
+    user: { role, name: user, uid },
+    today,
+  } = state;
+  const change = async (table, value, id) => {
+    try {
+      await api("change", { table, value, id });
+      refresh();
+    } catch (e) {
+      alert(e.message);
+    }
+  };
+  const insert = (k, v) => change(k, v),
+    update = (k, id, v) => change(k, v, id);
+  const notify = (to, text, link, target) =>
+    insert("notifications", { to, text, link, target, read: "" });
+  const notes = db.notifications;
+  const unread = notes.filter((n) => !n.read.includes("|" + uid + "|")).length;
+  const ctx = {
+    db,
+    user,
+    uid,
+    role,
+    today,
+    insert,
+    update,
+    notify,
+    notes,
+    refresh,
+  };
+  const allowed = MODULES.filter((m) =>
+    m[0] === "gate" ? gateRoles.includes(role) : ACCESS[role].includes(m[0]),
+  );
+  // Global search covers pages and records that are not personal
+  const index = [
+    ...allowed.map(([p, l]) => [l, p]),
+    ...db.notices.map((n) => [n.title, "notices"]),
+    ...db.events.map((n) => [n.name, "notices"]),
+    ...db.contacts.map((c) => [c.name + ", " + c.role, "contacts"]),
+  ];
+  const hits = q
+    ? index
+        .filter((i) => i[0].toLowerCase().includes(q.toLowerCase()))
+        .slice(0, 7)
+    : [];
+
+  return (
+    <>
+      <header className="fixed top-0 inset-x-0 h-14 bg-[#0b1f4d] text-white flex items-center gap-3 px-3 z-30">
+        <button aria-label="Toggle sidebar" onClick={() => setOpen(!open)}>
+          <Menu />
+        </button>
+        <Building2 />
+        <b className="hidden md:block">Hostel Connect</b>
+        <div className="relative flex-1 max-w-md ml-auto">
+          <Search className="absolute left-2 top-2 w-4 text-slate-500" />
+          <input
+            className="inp !pl-8"
+            placeholder="Search"
+            aria-label="Global search"
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+          />
+          {q && (
+            <div className="absolute top-11 inset-x-0 card !p-1 text-slate-900">
+              {hits.map(([l, p], i) => (
+                <button
+                  key={i}
+                  className="block w-full text-left p-2 hover:bg-blue-50"
+                  onClick={() => {
+                    nav("/" + p);
+                    setQ("");
+                  }}
+                >
+                  {l}
+                </button>
+              ))}
+              {!hits.length && <p className="p-2">No matches</p>}
+            </div>
+          )}
+        </div>
+        <ThemeButton />
+        <button
+          aria-label="Notifications"
+          className="relative"
+          onClick={() => setBell(!bell)}
+        >
+          <Bell />
+          {unread > 0 && (
+            <span className="absolute -top-2 -right-2 bg-red-600 rounded-full text-xs px-1.5">
+              {unread}
+            </span>
+          )}
+        </button>
+        <button aria-label="Profile" onClick={() => setPanel("Profile")}>
+          <User />
+        </button>
+        <button aria-label="Settings" onClick={() => setPanel("Settings")}>
+          <Settings />
+        </button>
+        <button
+          aria-label="Log out"
+          onClick={() => {
+            api("logout").then(() => location.assign("/"));
+          }}
+        >
+          <LogOut />
+        </button>
+      </header>
+      {bell && (
+        <div className="fixed top-14 right-2 w-[min(24rem,95vw)] max-h-[70vh] overflow-auto z-40 shadow-xl">
+          <Notifications {...ctx} done={() => setBell(false)} />
+        </div>
+      )}
+      <aside
+        className={`fixed top-14 bottom-0 left-0 z-20 bg-white border-r border-slate-200 overflow-y-auto transition-all ${open ? "w-56" : "w-0 lg:w-14"}`}
+      >
+        {allowed.map(([p, l]) => {
+          const Icon = ICONS[MODULES.findIndex((m) => m[0] === p)];
+          return (
+            <NavLink
+              key={p}
+              to={"/" + p}
+              end
+              title={l}
+              onClick={() => window.innerWidth < 1024 && setOpen(false)}
+              className={({ isActive }) =>
+                "flex gap-3 p-3.5 whitespace-nowrap font-semibold " +
+                (isActive ? "bg-blue-700 text-white" : "hover:bg-blue-50")
+              }
+            >
+              <Icon className="w-5 shrink-0" />
+              {open && l}
+            </NavLink>
+          );
+        })}
+      </aside>
+      <main
+        className={`workspace p-4 space-y-4 transition-all ${open ? "lg:ml-56" : "lg:ml-14"}`}
+      >
+        <Routes>
+          {allowed.map(([p, l]) => {
+            const Page = p === "gate" ? Gate : PAGES[p];
+            return (
+              <Route
+                key={p}
+                path={"/" + p}
+                element={
+                  <>
+                    {p ? (
+                      <h1>{l}</h1>
+                    ) : (
+                      <div className="hero">
+                        <div className="relative z-10">
+                          <small>NORTHBRIDGE / {role.toUpperCase()}</small>
+                          <h1>
+                            Hello,{" "}
+                            {user.startsWith("Dr.")
+                              ? user.split(" ").slice(0, 2).join(" ")
+                              : user.split(" ")[0]}
+                            .
+                          </h1>
+                          <p>
+                            {new Date(today + "T12:00").toLocaleDateString(
+                              "en-GB",
+                              { dateStyle: "full" },
+                            )}
+                          </p>
+                          {!["Student", "Warden", "Administrator"].includes(role) && (
+                            <button
+                              className="btn mt-5"
+                              onClick={() =>
+                                nav(gateRoles.includes(role) ? "/gate" : "/notices")
+                              }
+                            >
+                              {gateRoles.includes(role) ? "Gate register" : "Noticeboard"}{" "}
+                              <ArrowUpRight size={17} />
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                    <Page key={uid} {...ctx} />
+                  </>
+                }
+              />
+            );
+          })}
+          <Route
+            path="/notifications"
+            element={<Notifications {...ctx} full />}
+          />
+          <Route path="*" element={<Navigate to="/" />} />
+        </Routes>
+      </main>
+      {panel && (
+        <Modal title={panel} close={() => setPanel("")}>
+          {panel === "Profile" ? (
+            <div>
+              <b>{user}</b>
+              <br />
+              {role} · {uid}
+              <br />
+              {role === "Student" && (
+                <p>
+                  Room {db.students[0].room} · {db.students[0].mobile}
+                </p>
+              )}
+              {COLLEGE} (fictional)
+            </div>
+          ) : (
+            <>
+              <p>Display density</p>
+              <button
+                className="btn2 mt-3"
+                onClick={() => {
+                  document.body.classList.toggle("compact");
+                  setPanel("");
+                }}
+              >
+                Toggle compact tables
+              </button>
+            </>
+          )}
+        </Modal>
+      )}
+    </>
+  );
+}

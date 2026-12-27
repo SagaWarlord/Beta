@@ -1,0 +1,421 @@
+"""Hostel Connect beta. Run from this folder with uvicorn main:app."""
+
+import json, sqlite3, secrets, hashlib, time, io, csv
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
+app = FastAPI(docs_url=None, redoc_url=None)
+IST = timezone(timedelta(hours=5, minutes=30))
+
+
+def stamp():
+    return datetime.now(IST).isoformat(timespec="seconds")
+
+
+def require(ok, msg="Access denied"):
+    if not ok:
+        raise HTTPException(403, msg)
+
+
+def digest(p, s):
+    return hashlib.scrypt(p.encode(), salt=s.encode(), n=16384, r=8, p=1).hex()
+
+
+def account(db, uid, name, role, pw):
+    salt = secrets.token_hex(16)
+    db.execute(
+        "insert into accounts values(?,?,?,?,?,1)",
+        (uid, name, role, salt, digest(pw, salt)),
+    )
+
+
+DB = "beta.sqlite"
+
+
+def connect():
+    db = sqlite3.connect(DB, timeout=10)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def initialize():
+    with connect() as db:
+        db.executescript("""
+  create table if not exists accounts(uid text primary key collate nocase,name text,role text,salt text,pw text,active integer);
+  create table if not exists auth(token text primary key,uid text,expires integer);
+  create table if not exists campus(id integer primary key,body text);
+  create table if not exists sessions(id integer primary key,label text,type text,date text,status text,token text unique,owner text);
+  create table if not exists scan_logs(id integer primary key,student text,session integer,direction text,at text,ts real,request text,unique(student,request));
+  create index if not exists recent on scan_logs(student,ts);
+  """)
+        if db.execute("select count(*) from campus").fetchone()[0]:
+            return
+        seed = json.loads(Path("seed.json").read_text())
+        d = seed["SEED"]
+        for i, r in enumerate(d["students"]):
+            r.update(
+                roll=f"CS{101+i}",
+                mobile=f"900000000{i}",
+                presence="IN" if i % 2 else "OUT",
+            )
+            account(db, r["roll"], r["name"], "Student", "test123")
+        for role, name in seed["ROLES"].items():
+            if role == "Student":
+                continue
+            uid = {"Administrator": "masteradmin", "Warden": "admin"}.get(
+                role, role.split()[-1].lower()
+            )
+            account(
+                db,
+                uid,
+                name,
+                role,
+                {"admin": "admin123", "masteradmin": "master123"}.get(uid, "demo123"),
+            )
+        for n in d["notifications"]:
+            if n["to"] == "Student":
+                n["target"] = "Udit"
+        db.execute("insert into campus values(1,?)", (json.dumps(d),))
+
+
+initialize()
+
+
+def visible(d, u):
+    r, n = u["role"], u["name"]
+    shared = "notices events contacts results notifications".split()
+    allow = {
+        "Student": "applications complaints fees attendance feedback students rooms menu signups",
+        "Hostel Worker": "complaints tasks",
+        "Mess Staff": "menu attendance feedback tasks complaints",
+        "Security Guard": "visitors applications",
+        "Event Coordinator": "",
+    }
+    out = {
+        k: (
+            [x.copy() for x in v]
+            if r not in allow or k in shared + allow[r].split()
+            else []
+        )
+        for k, v in d.items()
+    }
+    if r == "Student":
+        for k in "applications complaints fees attendance feedback".split():
+            out[k] = [x for x in out[k] if x["student"] == n]
+        out["students"] = [x for x in out["students"] if x["roll"] == u["uid"]]
+        out["signups"] = [x for x in out["signups"] if x["user"] == n]
+        for x in out["rooms"]:
+            x["total"] = sum(s["room"] == x["room"] for s in d["students"])
+    if r == "Security Guard":
+        out["applications"] = [
+            x for x in out["applications"] if x["status"] == "Approved"
+        ]
+    if r in ("Mess Staff", "Hostel Worker"):
+        out["tasks"] = [x for x in out["tasks"] if x["owner"] == n]
+        out["complaints"] = [
+            x
+            for x in out["complaints"]
+            if x["worker"] == n or (r == "Mess Staff" and x["category"] == "Mess")
+        ]
+    out["notifications"] = [
+        x
+        for x in out["notifications"]
+        if x["to"] in ("All", r) and (not x.get("target") or x["target"] == n)
+    ]
+    return out
+
+
+def change(db, d, u, b):
+    r, n = u["role"], u["name"]
+    staff = r in ("Administrator", "Warden")
+    k, v, i = b["table"], b["value"], b.get("id")
+    require(k in d and isinstance(v, dict))
+    if i is not None:
+        require(any(x["id"] == i for x in visible(d, u)[k]))
+        row = next(x for x in d[k] if x["id"] == i)
+        if k == "notifications":
+            marker = "|" + u["uid"] + "|"
+            if marker not in row["read"]:
+                row["read"] += marker
+            return
+        allowed = {
+            "applications": staff,
+            "complaints": staff or r in ("Student", "Hostel Worker"),
+            "students": staff,
+            "menu": r == "Mess Staff",
+            "fees": r == "Student",
+            "tasks": r in ("Mess Staff", "Hostel Worker"),
+            "visitors": staff or r == "Security Guard",
+        }
+        require(allowed.get(k))
+        fields = {
+            "students": "room status mobile",
+            "applications": "status",
+            "complaints": "worker status",
+            "fees": "status",
+            "menu": "breakfast lunch snacks dinner",
+            "tasks": "status",
+            "visitors": "out",
+        }[k].split()
+        if k == "students" and "name" in v and v["name"] != row["name"]:
+            require(
+                v["name"].strip() and not any(x["name"] == v["name"] for x in d[k]),
+                "Name must be unique in this demo",
+            )
+            previous = row["name"]
+            db.execute(
+                "update accounts set name=? where uid=?", (v["name"], row["roll"])
+            )
+            for table in d.values():
+                for x in table:
+                    for field in ["student", "target", "user"]:
+                        if x.get(field) == previous:
+                            x[field] = v["name"]
+            row["name"] = v["name"]
+        if k == "students" and v.get("room", "-") != "-":
+            room = next((x for x in d["rooms"] if x["room"] == v["room"]), None)
+            require(
+                room
+                and sum(x["room"] == room["room"] and x["id"] != i for x in d[k])
+                < int(room["beds"]),
+                "Room unavailable",
+            )
+        row.update({a: v[a] for a in fields if a in v})
+        return
+    require(
+        k == "notifications"
+        or (
+            r == "Student"
+            and k in ("applications", "complaints", "feedback", "attendance", "signups")
+        )
+        or (k == "visitors" and (staff or r == "Security Guard"))
+        or (
+            k in ("notices", "events", "results")
+            and (staff or r == "Event Coordinator")
+        )
+        or (k == "students" and staff)
+    )
+    if k == "students":
+        require(
+            v["roll"].strip() and not any(x["name"] == v["name"] for x in d[k]),
+            "Use a unique name and roll number",
+        )
+        account(db, v["roll"], v["name"], "Student", v.pop("password"))
+        v.update(room="-", status="Unallocated", presence="IN")
+    if r == "Student" and k != "notifications":
+        v["student"] = n
+        if k == "signups":
+            v["user"] = n
+            if any(
+                x["event"] == v["event"] and x["kind"] == v["kind"] and x["user"] == n
+                for x in d[k]
+            ):
+                return
+            event = next(x for x in d["events"] if x["id"] == v["event"])
+            col = "registered" if v["kind"] == "r" else "volunteers"
+            event[col] = int(event[col]) + 1
+        if k == "attendance":
+            for x in d[k]:
+                if (x["student"], x["meal"], x["date"]) == (n, v["meal"], v["date"]):
+                    x.update(v)
+                    return
+    d[k].insert(0, dict(v, id=max([x["id"] for x in d[k]] + [0]) + 1))
+
+
+@app.post("/api/{op}")
+def api(op: str, b: dict, request: Request, response: Response):
+    require(request.headers.get("x-portal") == "beta")
+    token = request.cookies.get("hc", "")
+    with connect() as db:
+        db.execute("BEGIN IMMEDIATE")
+
+        def one(q, *args):
+            return db.execute(q, args).fetchone()
+
+        def rows(q, *args):
+            return [dict(x) for x in db.execute(q, args)]
+
+        if op == "login":
+            db.execute(
+                "delete from auth where token=? or expires<?", (token, time.time())
+            )
+            a = one("select * from accounts where uid=? and active=1", b["id"].strip())
+            require(
+                a and secrets.compare_digest(a["pw"], digest(b["password"], a["salt"])),
+                "Incorrect ID or password",
+            )
+            token = secrets.token_urlsafe()
+            db.execute(
+                "insert into auth values(?,?,?)", (token, a["uid"], time.time() + 43200)
+            )
+            response.set_cookie(
+                "hc", token, max_age=43200, httponly=True, samesite="lax"
+            )
+            return True
+        if op == "logout":
+            db.execute("delete from auth where token=?", (token,))
+            response.delete_cookie("hc")
+            return True
+        a = one(
+            "select a.uid,a.name,a.role from accounts a join auth t on t.uid=a.uid where t.token=? and expires>? and active=1",
+            token,
+            time.time(),
+        )
+        if not a:
+            raise HTTPException(401, "Sign in again")
+        u = dict(a)
+        r = u["role"]
+        staff = r in ("Warden", "Administrator")
+        d = json.loads(one("select body from campus")[0])
+        today = stamp()[:10]
+        db.execute(
+            "update sessions set status='Closed' where date<? and status='Active'",
+            (today,),
+        )
+
+        def save():
+            db.execute("update campus set body=?", (json.dumps(d),))
+
+        if op == "state":
+            return dict(user=u, db=visible(d, u), today=today)
+        if op == "change":
+            try:
+                change(db, d, u, b)
+            except sqlite3.IntegrityError:
+                raise HTTPException(409, "ID already exists")
+            save()
+            return True
+        if op == "addadmin":
+            require(r == "Administrator")
+            try:
+                account(db, b["id"].strip(), b["name"], "Warden", b["password"])
+            except sqlite3.IntegrityError:
+                raise HTTPException(409, "ID already exists")
+            return True
+        if op == "disable":
+            require(
+                staff
+                and one(
+                    "select uid from accounts where uid=? and role='Student'", b["roll"]
+                )
+            )
+            db.execute("update accounts set active=0 where uid=?", (b["roll"],))
+            for x in d["students"]:
+                if x["roll"] == b["roll"]:
+                    x.update(status="Inactive", room="-")
+            save()
+            return True
+        if op == "gate":
+            require(staff or r in ("Student", "Security Guard"))
+            date = b.get("date", "")
+            where = " where (?='' or date=?) and (? or student=?)"
+            logs = rows(
+                "select l.id,l.student roll,a.name,s.label,l.direction,l.at from scan_logs l join sessions s on s.id=l.session join accounts a on l.student=a.uid"
+                + where
+                + " order by l.id desc",
+                date,
+                date,
+                r != "Student",
+                u["uid"],
+            )
+            return dict(
+                logs=logs,
+                sessions=(
+                    rows(
+                        "select id,label,type,date,status,owner,(select count(*) from scan_logs where session=s.id) entries from sessions s order by id desc"
+                    )
+                    if staff
+                    else []
+                ),
+                admins=(
+                    rows(
+                        "select uid,name,role from accounts where role in ('Warden','Administrator')"
+                    )
+                    if r == "Administrator"
+                    else []
+                ),
+            )
+        if op == "issue":
+            require(staff and b["type"] in ["Auto", "IN", "OUT"])
+            if b["type"] == "Auto":
+                db.execute(
+                    "update sessions set status='Closed' where date=? and type='Auto'",
+                    (today,),
+                )
+            cur = db.execute(
+                "insert into sessions(label,type,date,status,token,owner) values(?,?,?,'Active',?,?)",
+                (b["label"], b["type"], today, secrets.token_urlsafe(), u["uid"]),
+            )
+            return cur.lastrowid
+        if op in ("qr", "close", "archive"):
+            require(staff)
+            s = one("select * from sessions where id=?", b["id"])
+            require(s)
+            if op == "qr":
+                require(
+                    s["status"] == "Active" and s["date"] == today, "Session expired"
+                )
+                return s["token"]
+            db.execute(
+                "update sessions set status=? where id=?",
+                ("Closed" if op == "close" else "Archived", s["id"]),
+            )
+            return True
+        if op == "scan":
+            require(r == "Student")
+            uid = u["uid"]
+            now = time.time()
+            old = one(
+                "select * from scan_logs where student=? and request=?",
+                uid,
+                b["request"],
+            )
+            if old:
+                return dict(old)
+            s = one(
+                "select * from sessions where token=? and status='Active' and date=?",
+                b["token"],
+                today,
+            )
+            require(s, "Invalid, closed or expired QR")
+            require(
+                not one(
+                    "select id from scan_logs where student=? and ts>?", uid, now - 60
+                ),
+                "Already recorded. Wait 60 seconds.",
+            )
+            if s["type"] != "Auto":
+                require(
+                    not one(
+                        "select id from scan_logs where student=? and session=?",
+                        uid,
+                        s["id"],
+                    ),
+                    "Already marked for this session",
+                )
+            x = next(x for x in d["students"] if x["roll"] == uid)
+            x["presence"] = (
+                s["type"]
+                if s["type"] != "Auto"
+                else ("IN" if x["presence"] == "OUT" else "OUT")
+            )
+            save()
+            cur = db.execute(
+                "insert into scan_logs(student,session,direction,at,ts,request) values(?,?,?,?,?,?)",
+                (uid, s["id"], x["presence"], stamp(), now, b["request"]),
+            )
+            return dict(one("select * from scan_logs where id=?", cur.lastrowid))
+        raise HTTPException(404, "Unknown operation")
+
+
+@app.get("/")
+@app.get("/scan")
+@app.get("/admin")
+def home():
+    return FileResponse("dist/index.html")
+
+
+app.mount("/assets", StaticFiles(directory="dist/assets"))

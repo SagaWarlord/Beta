@@ -1,0 +1,479 @@
+{
+  "SEED": {
+    "applications": [
+      {
+        "id": 1,
+        "student": "Udit",
+        "type": "Home leave",
+        "from": "2026-12-29",
+        "to": "2027-01-03",
+        "reason": "Family function",
+        "status": "Pending"
+      },
+      {
+        "id": 2,
+        "student": "Kabir Ali",
+        "type": "Home leave",
+        "from": "2026-12-27",
+        "to": "2026-12-28",
+        "reason": "Hackathon",
+        "status": "Approved"
+      },
+      {
+        "id": 3,
+        "student": "Rohan Iyer",
+        "type": "Room change",
+        "from": "2027-01-05",
+        "to": "2027-01-05",
+        "reason": "Study schedule",
+        "status": "Pending"
+      }
+    ],
+    "students": [
+      {
+        "id": 1,
+        "name": "Udit",
+        "roll": "NB23CS014",
+        "room": "F30",
+        "status": "Allocated"
+      },
+      {
+        "id": 2,
+        "name": "Kabir Ali",
+        "roll": "NB23ME031",
+        "room": "F30",
+        "status": "Allocated"
+      },
+      {
+        "id": 3,
+        "name": "Rohan Iyer",
+        "roll": "NB24EE008",
+        "room": "A-101",
+        "status": "Allocated"
+      },
+      {
+        "id": 4,
+        "name": "Dev Patel",
+        "roll": "NB25CE019",
+        "room": "-",
+        "status": "Unallocated"
+      }
+    ],
+    "rooms": [
+      {
+        "id": 1,
+        "room": "A-101",
+        "block": "A",
+        "floor": "1",
+        "beds": "2",
+        "item": "2 cots, 2 desks",
+        "condition": "Good"
+      },
+      {
+        "id": 2,
+        "room": "A-102",
+        "block": "A",
+        "floor": "1",
+        "beds": "2",
+        "item": "2 cots, 1 desk",
+        "condition": "Desk missing"
+      },
+      {
+        "id": 3,
+        "room": "F30",
+        "block": "F",
+        "floor": "2",
+        "beds": "3",
+        "item": "3 cots, 3 desks",
+        "condition": "Good"
+      },
+      {
+        "id": 4,
+        "room": "B-110",
+        "block": "B",
+        "floor": "1",
+        "beds": "3",
+        "item": "3 cots, 3 chairs",
+        "condition": "Fan repair"
+      }
+    ],
+    "visitors": [
+      {
+        "id": 1,
+        "name": "S. Sharma",
+        "student": "Udit",
+        "purpose": "Parent visit",
+        "in": "10:15",
+        "out": "11:40"
+      },
+      {
+        "id": 2,
+        "name": "Courier",
+        "student": "Kabir Ali",
+        "purpose": "Parcel",
+        "in": "12:05",
+        "out": "Inside"
+      }
+    ],
+    "complaints": [
+      {
+        "id": 1,
+        "student": "Udit",
+        "category": "Electrical",
+        "title": "Fan not working",
+        "priority": "High",
+        "worker": "Ramesh Kumar",
+        "status": "Assigned",
+        "photo": "-"
+      },
+      {
+        "id": 2,
+        "student": "Kabir Ali",
+        "category": "Plumbing",
+        "title": "Leaking tap",
+        "priority": "Medium",
+        "worker": "-",
+        "status": "Open",
+        "photo": "-"
+      },
+      {
+        "id": 3,
+        "student": "Rohan Iyer",
+        "category": "Mess",
+        "title": "Cold dinner served",
+        "priority": "Low",
+        "worker": "-",
+        "status": "Open",
+        "photo": "-"
+      }
+    ],
+    "menu": [
+      {
+        "id": 1,
+        "day": "Monday",
+        "breakfast": "Stuffed prantha (mix veg/aloo), curd/veg seviyan, tea/coffee, milk, seasonal fruit",
+        "lunch": "Chana dal, mixed seasonal vegetables, salad, rice, chapati, pickle",
+        "dinner": "Mix dal (moong + masoor), seasonal veg, gulab jamun (1 pc), rice, chapati, salad, pickle",
+        "snacks": "Sandwich (2 pc: aloo/vegetable/paneer), sauce, tea/sharbat"
+      },
+      {
+        "id": 2,
+        "day": "Tuesday",
+        "breakfast": "Poha/veg upma/dal chilla, fried chana, tea/coffee, milk, seasonal fruit",
+        "lunch": "Arhar dal, kofta, salad, rice, chapati, custard, pickle",
+        "dinner": "Dal makhani, seasonal vegetables, rice, chapati, salad",
+        "snacks": "Patties (1 pc), sauce, tea/coffee/lassi"
+      },
+      {
+        "id": 3,
+        "day": "Wednesday",
+        "breakfast": "Methi/palak/gobhi prantha, boiled egg, curd/milk oats, tea/coffee, milk, seasonal fruit",
+        "lunch": "Pulao, white chana, boondi/veg raita, chapati, salad, pickle",
+        "dinner": "Palak paneer/matar paneer/chilli paneer, masoor dal, suji/gajar halwa, rice, chapati, salad, pickle",
+        "snacks": "Macaroni/pasta, sauce, coffee/aam panna"
+      },
+      {
+        "id": 4,
+        "day": "Thursday",
+        "breakfast": "Poori (plain/palak), aloo sabzi/veg upma, tea/coffee, milk, seasonal fruit",
+        "lunch": "Rajma, seasonal mix vegetables, curd (1 katori), rice, chapati, salad, pickle",
+        "dinner": "Arhar dal, mix vegetable, chapati, rice, salad, pickle, ice cream",
+        "snacks": "Dal kachori/khasta (2 pc), sauce/chutney, tea/veg soup/sharbat"
+      },
+      {
+        "id": 5,
+        "day": "Friday",
+        "breakfast": "Veg besan cheela with green chutney/vada/idli sambhar with coconut chutney, tea/coffee, milk, seasonal fruit",
+        "lunch": "Aloo gobhi/matar, yellow dal, chapati, jeera rice, raita, salad, pickle",
+        "dinner": "Kadhi pakora/egg curry, seasonal veg, rice, chapati, salad, kheer/boondi laddu",
+        "snacks": "Chhole kulcha, tea/shikanji"
+      },
+      {
+        "id": 6,
+        "day": "Saturday",
+        "breakfast": "Chole bhature with lassi/veg seviya upma, tea/coffee, milk, seasonal fruit",
+        "lunch": "Dal tadka, matar paneer, curd, papad, rice, chapati, salad, pickle",
+        "dinner": "Moong dal, mix seasonal veg, rice, chapati, salad",
+        "snacks": "Mix bread pakora (1 pc), sauce/chutney, tea/coffee/lemon juice"
+      },
+      {
+        "id": 7,
+        "day": "Sunday",
+        "breakfast": "Prantha (onion/aloo), curd, butter, tea/coffee, milk, seasonal fruit",
+        "lunch": "Rajma, bhindi fry, saag sabzi, rice, chapati, salad, pickle",
+        "dinner": "Chhole/kadhai paneer, aloo jeera, rice, papad, chapati, kheer sevai, salad",
+        "snacks": "Samosa (1 pc)/white matar, sauce/chutney, tea/sharbat"
+      }
+    ],
+    "attendance": [
+      {
+        "id": 1,
+        "student": "Udit",
+        "meal": "Lunch",
+        "date": "2026-12-26",
+        "status": "Attending"
+      },
+      {
+        "id": 2,
+        "student": "Kabir Ali",
+        "meal": "Dinner",
+        "date": "2026-12-26",
+        "status": "Opted out"
+      }
+    ],
+    "feedback": [
+      {
+        "id": 1,
+        "student": "Kabir Ali",
+        "meal": "Lunch",
+        "rating": "4",
+        "comment": "Good rajma"
+      },
+      {
+        "id": 2,
+        "student": "Rohan Iyer",
+        "meal": "Dinner",
+        "rating": "2",
+        "comment": "Roti was hard"
+      }
+    ],
+    "tasks": [
+      {
+        "id": 1,
+        "task": "Check kitchen stock",
+        "owner": "Sunita Devi",
+        "due": "2026-12-26",
+        "status": "Pending"
+      },
+      {
+        "id": 2,
+        "task": "Inspect Block A corridor",
+        "owner": "Ramesh Kumar",
+        "due": "2026-12-27",
+        "status": "Pending"
+      },
+      {
+        "id": 3,
+        "task": "Night round report",
+        "owner": "Dr. Meera Nair",
+        "due": "2026-12-26",
+        "status": "Done"
+      }
+    ],
+    "fees": [
+      {
+        "id": 1,
+        "student": "Udit",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 2,
+        "student": "Udit",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 3,
+        "student": "Udit",
+        "head": "Hostel fee (previous)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid"
+      },
+      {
+        "id": 4,
+        "student": "Kabir Ali",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid"
+      },
+      {
+        "id": 5,
+        "student": "Rohan Iyer",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      }
+    ],
+    "notices": [
+      {
+        "id": 1,
+        "title": "Water supply shutdown",
+        "type": "Announcement",
+        "date": "2026-12-27",
+        "details": "Block A, 10 am to 12 noon"
+      },
+      {
+        "id": 2,
+        "title": "Interhostel cricket",
+        "type": "Competition",
+        "date": "2027-01-08",
+        "details": "Team entries open"
+      },
+      {
+        "id": 3,
+        "title": "New Year cultural night",
+        "type": "Festival",
+        "date": "2026-12-31",
+        "details": "Common lawn, 7 pm"
+      }
+    ],
+    "events": [
+      {
+        "id": 1,
+        "name": "Interhostel cricket",
+        "date": "2027-01-08",
+        "venue": "Main ground",
+        "registered": "24",
+        "volunteers": "4"
+      },
+      {
+        "id": 2,
+        "name": "New Year cultural night",
+        "date": "2026-12-31",
+        "venue": "Common lawn",
+        "registered": "86",
+        "volunteers": "12"
+      },
+      {
+        "id": 3,
+        "name": "Chess open",
+        "date": "2027-01-15",
+        "venue": "Common room",
+        "registered": "11",
+        "volunteers": "2"
+      }
+    ],
+    "results": [
+      {
+        "id": 1,
+        "hostel": "Tagore Bhawan",
+        "competition": "Athletics",
+        "points": "120"
+      },
+      {
+        "id": 2,
+        "hostel": "Narmada Hostel",
+        "competition": "Debate",
+        "points": "95"
+      },
+      {
+        "id": 3,
+        "hostel": "Kaveri Hostel",
+        "competition": "Football",
+        "points": "80"
+      }
+    ],
+    "contacts": [
+      {
+        "id": 1,
+        "name": "Prof. R. Menon",
+        "role": "Chief Warden",
+        "phone": "+91 00000 00001"
+      },
+      {
+        "id": 2,
+        "name": "Dr. Meera Nair",
+        "role": "Warden",
+        "phone": "+91 00000 00002"
+      },
+      {
+        "id": 3,
+        "name": "Hostel Office",
+        "role": "Hostel office",
+        "phone": "+91 00000 00003"
+      },
+      {
+        "id": 4,
+        "name": "Ramesh Kumar",
+        "role": "Worker",
+        "phone": "+91 00000 00004"
+      },
+      {
+        "id": 5,
+        "name": "Sunita Devi",
+        "role": "Mess staff",
+        "phone": "+91 00000 00005"
+      },
+      {
+        "id": 6,
+        "name": "Vikram Singh",
+        "role": "Security",
+        "phone": "+91 00000 00006"
+      },
+      {
+        "id": 7,
+        "name": "Neha Gupta",
+        "role": "Student representative",
+        "phone": "+91 00000 00007"
+      },
+      {
+        "id": 8,
+        "name": "Campus Medical Desk",
+        "role": "Emergency",
+        "phone": "+91 00000 00008"
+      }
+    ],
+    "signups": [],
+    "notifications": [
+      {
+        "id": 1,
+        "to": "Student",
+        "text": "Leave application is pending warden review",
+        "link": "applications",
+        "read": ""
+      },
+      {
+        "id": 2,
+        "to": "Student",
+        "text": "Fan complaint assigned to Ramesh Kumar",
+        "link": "complaints",
+        "read": ""
+      },
+      {
+        "id": 3,
+        "to": "All",
+        "text": "New notice: water supply shutdown",
+        "link": "notices",
+        "read": ""
+      },
+      {
+        "id": 4,
+        "to": "Student",
+        "text": "Mess fee due on 5 January",
+        "link": "fees",
+        "read": ""
+      },
+      {
+        "id": 5,
+        "to": "All",
+        "text": "Mess: special thali on Sunday",
+        "link": "mess",
+        "read": ""
+      },
+      {
+        "id": 6,
+        "to": "All",
+        "text": "Reminder: cultural night on 31 December",
+        "link": "notices",
+        "read": ""
+      }
+    ]
+  },
+  "ROLES": {
+    "Student": "Udit",
+    "Warden": "Dr. Meera Nair",
+    "Hostel Worker": "Ramesh Kumar",
+    "Mess Staff": "Sunita Devi",
+    "Security Guard": "Vikram Singh",
+    "Event Coordinator": "Priya Das",
+    "Administrator": "Anil Verma"
+  }
+}
