@@ -27,6 +27,87 @@
         "to": "2027-01-05",
         "reason": "Study schedule",
         "status": "Pending"
+      },
+      {
+        "id": 4,
+        "student": "Aditya Verma",
+        "type": "Home leave",
+        "from": "2027-01-01",
+        "to": "2027-01-04",
+        "reason": "Sister wedding",
+        "status": "Approved"
+      },
+      {
+        "id": 5,
+        "student": "Arjun Mehta",
+        "type": "General",
+        "from": "2026-12-28",
+        "to": "2026-12-28",
+        "reason": "Bonafide hostel certificate",
+        "status": "Approved"
+      },
+      {
+        "id": 6,
+        "student": "Siddharth Rao",
+        "type": "Room change",
+        "from": "2027-01-08",
+        "to": "2027-01-08",
+        "reason": "Shift closer to F-block study room",
+        "status": "Rejected"
+      },
+      {
+        "id": 7,
+        "student": "Nikhil Joshi",
+        "type": "Home leave",
+        "from": "2026-12-30",
+        "to": "2027-01-02",
+        "reason": "New Year at home",
+        "status": "Pending"
+      },
+      {
+        "id": 8,
+        "student": "Pranav Nair",
+        "type": "General",
+        "from": "2027-01-03",
+        "to": "2027-01-03",
+        "reason": "Permission for bicycle parking",
+        "status": "Pending"
+      },
+      {
+        "id": 9,
+        "student": "Kartik Sharma",
+        "type": "Home leave",
+        "from": "2026-12-24",
+        "to": "2026-12-27",
+        "reason": "Medical checkup",
+        "status": "Approved"
+      },
+      {
+        "id": 10,
+        "student": "Vivaan Reddy",
+        "type": "Room change",
+        "from": "2027-01-10",
+        "to": "2027-01-10",
+        "reason": "Request ground floor room",
+        "status": "Pending"
+      },
+      {
+        "id": 11,
+        "student": "Ishaan Kapoor",
+        "type": "Home leave",
+        "from": "2026-12-29",
+        "to": "2027-01-01",
+        "reason": "Family gathering",
+        "status": "Approved"
+      },
+      {
+        "id": 12,
+        "student": "Varun Saxena",
+        "type": "General",
+        "from": "2026-12-27",
+        "to": "2026-12-27",
+        "reason": "Guest pass for father",
+        "status": "Approved"
       }
     ],
     "students": [
@@ -35,33 +116,257 @@
         "name": "Udit",
         "roll": "NB23CS014",
         "room": "F30",
-        "status": "Allocated"
+        "status": "Allocated",
+        "branch": "CSE",
+        "mobile": "9810010101"
       },
       {
         "id": 2,
         "name": "Kabir Ali",
         "roll": "NB23ME031",
         "room": "F30",
-        "status": "Allocated"
+        "status": "Allocated",
+        "branch": "ME",
+        "mobile": "9810010102"
       },
       {
         "id": 3,
         "name": "Rohan Iyer",
         "roll": "NB24EE008",
         "room": "A-101",
-        "status": "Allocated"
+        "status": "Allocated",
+        "branch": "EE",
+        "mobile": "9810010103"
       },
       {
         "id": 4,
         "name": "Dev Patel",
         "roll": "NB25CE019",
         "room": "-",
-        "status": "Unallocated"
+        "status": "Unallocated",
+        "branch": "CE",
+        "mobile": "9810010104"
+      },
+      {
+        "id": 5,
+        "name": "Aditya Verma",
+        "roll": "NB23CS027",
+        "room": "F30",
+        "status": "Allocated",
+        "branch": "CSE",
+        "mobile": "9810010105"
+      },
+      {
+        "id": 6,
+        "name": "Arjun Mehta",
+        "roll": "NB23EC012",
+        "room": "F29",
+        "status": "Allocated",
+        "branch": "ECE",
+        "mobile": "9810010106"
+      },
+      {
+        "id": 7,
+        "name": "Siddharth Rao",
+        "roll": "NB23IT044",
+        "room": "F29",
+        "status": "Allocated",
+        "branch": "IT",
+        "mobile": "9810010107"
+      },
+      {
+        "id": 8,
+        "name": "Nikhil Joshi",
+        "roll": "NB23CS051",
+        "room": "F29",
+        "status": "Allocated",
+        "branch": "CSE",
+        "mobile": "9810010108"
+      },
+      {
+        "id": 9,
+        "name": "Pranav Nair",
+        "roll": "NB24AI009",
+        "room": "F28",
+        "status": "Allocated",
+        "branch": "AI&DS",
+        "mobile": "9810010109"
+      },
+      {
+        "id": 10,
+        "name": "Harshit Gupta",
+        "roll": "NB24ME022",
+        "room": "F28",
+        "status": "Allocated",
+        "branch": "ME",
+        "mobile": "9810010110"
+      },
+      {
+        "id": 11,
+        "name": "Kartik Sharma",
+        "roll": "NB23EC033",
+        "room": "F31",
+        "status": "Allocated",
+        "branch": "ECE",
+        "mobile": "9810010111"
+      },
+      {
+        "id": 12,
+        "name": "Vivaan Reddy",
+        "roll": "NB24CS018",
+        "room": "F31",
+        "status": "Allocated",
+        "branch": "CSE",
+        "mobile": "9810010112"
+      },
+      {
+        "id": 13,
+        "name": "Manav Kulkarni",
+        "roll": "NB24EE029",
+        "room": "A-101",
+        "status": "Allocated",
+        "branch": "EE",
+        "mobile": "9810010113"
+      },
+      {
+        "id": 14,
+        "name": "Tanishq Bansal",
+        "roll": "NB24IT015",
+        "room": "A-102",
+        "status": "Allocated",
+        "branch": "IT",
+        "mobile": "9810010114"
+      },
+      {
+        "id": 15,
+        "name": "Yashwant Singh",
+        "roll": "NB23CE041",
+        "room": "A-103",
+        "status": "Allocated",
+        "branch": "CE",
+        "mobile": "9810010115"
+      },
+      {
+        "id": 16,
+        "name": "Dhruv Malhotra",
+        "roll": "NB24AI021",
+        "room": "A-103",
+        "status": "Allocated",
+        "branch": "AI&DS",
+        "mobile": "9810010116"
+      },
+      {
+        "id": 17,
+        "name": "Aman Tiwari",
+        "roll": "NB23ME016",
+        "room": "B-110",
+        "status": "Allocated",
+        "branch": "ME",
+        "mobile": "9810010117"
+      },
+      {
+        "id": 18,
+        "name": "Reyansh Chatterjee",
+        "roll": "NB24CS038",
+        "room": "B-110",
+        "status": "Allocated",
+        "branch": "CSE",
+        "mobile": "9810010118"
+      },
+      {
+        "id": 19,
+        "name": "Ishaan Kapoor",
+        "roll": "NB23EC007",
+        "room": "B-111",
+        "status": "Allocated",
+        "branch": "ECE",
+        "mobile": "9810010119"
+      },
+      {
+        "id": 20,
+        "name": "Kunal Deshmukh",
+        "roll": "NB24EE011",
+        "room": "B-111",
+        "status": "Allocated",
+        "branch": "EE",
+        "mobile": "9810010120"
+      },
+      {
+        "id": 21,
+        "name": "Rishabh Mishra",
+        "roll": "NB25IT004",
+        "room": "B-112",
+        "status": "Allocated",
+        "branch": "IT",
+        "mobile": "9810010121"
+      },
+      {
+        "id": 22,
+        "name": "Varun Saxena",
+        "roll": "NB23CS062",
+        "room": "C-201",
+        "status": "Allocated",
+        "branch": "CSE",
+        "mobile": "9810010122"
+      },
+      {
+        "id": 23,
+        "name": "Omkar Pawar",
+        "roll": "NB24CE026",
+        "room": "C-201",
+        "status": "Allocated",
+        "branch": "CE",
+        "mobile": "9810010123"
+      },
+      {
+        "id": 24,
+        "name": "Samar Chauhan",
+        "roll": "NB25AI014",
+        "room": "-",
+        "status": "Unallocated",
+        "branch": "AI&DS",
+        "mobile": "9810010124"
       }
     ],
     "rooms": [
       {
         "id": 1,
+        "room": "F30",
+        "block": "F",
+        "floor": "2",
+        "beds": "3",
+        "item": "3 cots, 3 desks, 3 chairs, 2 fans",
+        "condition": "Good"
+      },
+      {
+        "id": 2,
+        "room": "F29",
+        "block": "F",
+        "floor": "2",
+        "beds": "3",
+        "item": "3 cots, 3 desks, 3 wardrobes",
+        "condition": "Good"
+      },
+      {
+        "id": 3,
+        "room": "F28",
+        "block": "F",
+        "floor": "2",
+        "beds": "3",
+        "item": "3 cots, 3 desks, 1 bookshelf",
+        "condition": "Good"
+      },
+      {
+        "id": 4,
+        "room": "F31",
+        "block": "F",
+        "floor": "2",
+        "beds": "2",
+        "item": "2 cots, 2 desks, 2 chairs",
+        "condition": "Tubelight flicker"
+      },
+      {
+        "id": 5,
         "room": "A-101",
         "block": "A",
         "floor": "1",
@@ -70,7 +375,7 @@
         "condition": "Good"
       },
       {
-        "id": 2,
+        "id": 6,
         "room": "A-102",
         "block": "A",
         "floor": "1",
@@ -79,22 +384,58 @@
         "condition": "Desk missing"
       },
       {
-        "id": 3,
-        "room": "F30",
-        "block": "F",
-        "floor": "2",
+        "id": 7,
+        "room": "A-103",
+        "block": "A",
+        "floor": "1",
         "beds": "3",
-        "item": "3 cots, 3 desks",
+        "item": "3 cots, 3 desks, 3 almirahs",
         "condition": "Good"
       },
       {
-        "id": 4,
+        "id": 8,
         "room": "B-110",
         "block": "B",
         "floor": "1",
         "beds": "3",
         "item": "3 cots, 3 chairs",
         "condition": "Fan repair"
+      },
+      {
+        "id": 9,
+        "room": "B-111",
+        "block": "B",
+        "floor": "1",
+        "beds": "2",
+        "item": "2 cots, 2 desks, 2 lamps",
+        "condition": "Good"
+      },
+      {
+        "id": 10,
+        "room": "B-112",
+        "block": "B",
+        "floor": "1",
+        "beds": "2",
+        "item": "2 cots, 2 desks",
+        "condition": "Door hinge loose"
+      },
+      {
+        "id": 11,
+        "room": "C-201",
+        "block": "C",
+        "floor": "2",
+        "beds": "3",
+        "item": "3 cots, 3 desks, 1 cooler",
+        "condition": "Good"
+      },
+      {
+        "id": 12,
+        "room": "C-202",
+        "block": "C",
+        "floor": "2",
+        "beds": "2",
+        "item": "2 cots, 2 desks",
+        "condition": "Freshly painted"
       }
     ],
     "visitors": [
@@ -108,11 +449,75 @@
       },
       {
         "id": 2,
-        "name": "Courier",
+        "name": "Courier (BlueDart)",
         "student": "Kabir Ali",
         "purpose": "Parcel",
         "in": "12:05",
         "out": "Inside"
+      },
+      {
+        "id": 3,
+        "name": "R. Mehta",
+        "student": "Arjun Mehta",
+        "purpose": "Parent drop-off",
+        "in": "09:20",
+        "out": "10:05"
+      },
+      {
+        "id": 4,
+        "name": "A. Rao",
+        "student": "Siddharth Rao",
+        "purpose": "Medical supplies",
+        "in": "11:10",
+        "out": "11:30"
+      },
+      {
+        "id": 5,
+        "name": "Amazon Delivery",
+        "student": "Aditya Verma",
+        "purpose": "Books parcel",
+        "in": "13:15",
+        "out": "13:25"
+      },
+      {
+        "id": 6,
+        "name": "P. Nair",
+        "student": "Pranav Nair",
+        "purpose": "Local guardian visit",
+        "in": "14:00",
+        "out": "Inside"
+      },
+      {
+        "id": 7,
+        "name": "Electrician Team",
+        "student": "Rishabh Mishra",
+        "purpose": "Fan inspection",
+        "in": "10:45",
+        "out": "12:15"
+      },
+      {
+        "id": 8,
+        "name": "M. Kapoor",
+        "student": "Ishaan Kapoor",
+        "purpose": "Parent visit",
+        "in": "15:10",
+        "out": "16:20"
+      },
+      {
+        "id": 9,
+        "name": "K. Saxena",
+        "student": "Varun Saxena",
+        "purpose": "Document handover",
+        "in": "11:50",
+        "out": "Inside"
+      },
+      {
+        "id": 10,
+        "name": "Flipkart Courier",
+        "student": "Harshit Gupta",
+        "purpose": "Electronics parcel",
+        "in": "16:05",
+        "out": "16:12"
       }
     ],
     "complaints": [
@@ -120,7 +525,7 @@
         "id": 1,
         "student": "Udit",
         "category": "Electrical",
-        "title": "Fan not working",
+        "title": "Fan not working in F30",
         "priority": "High",
         "worker": "Ramesh Kumar",
         "status": "Assigned",
@@ -130,7 +535,7 @@
         "id": 2,
         "student": "Kabir Ali",
         "category": "Plumbing",
-        "title": "Leaking tap",
+        "title": "Leaking tap in washroom",
         "priority": "Medium",
         "worker": "-",
         "status": "Open",
@@ -144,6 +549,96 @@
         "priority": "Low",
         "worker": "-",
         "status": "Open",
+        "photo": "-"
+      },
+      {
+        "id": 4,
+        "student": "Arjun Mehta",
+        "category": "Internet",
+        "title": "Wi-Fi drops on F-block 2nd floor",
+        "priority": "High",
+        "worker": "Ramesh Kumar",
+        "status": "In progress",
+        "photo": "wifi_signal.jpg"
+      },
+      {
+        "id": 5,
+        "student": "Siddharth Rao",
+        "category": "Carpentry",
+        "title": "Wardrobe lock jammed in F29",
+        "priority": "Medium",
+        "worker": "Ramesh Kumar",
+        "status": "Resolved",
+        "photo": "-"
+      },
+      {
+        "id": 6,
+        "student": "Pranav Nair",
+        "category": "Cleaning",
+        "title": "Corridor needs mopping near F28",
+        "priority": "Low",
+        "worker": "Ramesh Kumar",
+        "status": "Closed",
+        "photo": "-"
+      },
+      {
+        "id": 7,
+        "student": "Kartik Sharma",
+        "category": "Electrical",
+        "title": "Tubelight flickering in F31",
+        "priority": "High",
+        "worker": "-",
+        "status": "Open",
+        "photo": "light_f31.jpg"
+      },
+      {
+        "id": 8,
+        "student": "Tanishq Bansal",
+        "category": "Carpentry",
+        "title": "Missing study desk in A-102",
+        "priority": "Medium",
+        "worker": "Ramesh Kumar",
+        "status": "Assigned",
+        "photo": "-"
+      },
+      {
+        "id": 9,
+        "student": "Aman Tiwari",
+        "category": "Electrical",
+        "title": "Ceiling fan speed regulator broken",
+        "priority": "Medium",
+        "worker": "Ramesh Kumar",
+        "status": "In progress",
+        "photo": "-"
+      },
+      {
+        "id": 10,
+        "student": "Rishabh Mishra",
+        "category": "Carpentry",
+        "title": "Door hinge loose in B-112",
+        "priority": "Low",
+        "worker": "-",
+        "status": "Open",
+        "photo": "-"
+      },
+      {
+        "id": 11,
+        "student": "Varun Saxena",
+        "category": "Plumbing",
+        "title": "Low water pressure in C-wing",
+        "priority": "High",
+        "worker": "Ramesh Kumar",
+        "status": "Resolved",
+        "photo": "-"
+      },
+      {
+        "id": 12,
+        "student": "Dhruv Malhotra",
+        "category": "Mess",
+        "title": "More salad options requested",
+        "priority": "Low",
+        "worker": "-",
+        "status": "Closed",
         "photo": "-"
       }
     ],
@@ -219,6 +714,90 @@
         "meal": "Dinner",
         "date": "2026-12-26",
         "status": "Opted out"
+      },
+      {
+        "id": 3,
+        "student": "Aditya Verma",
+        "meal": "Breakfast",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 4,
+        "student": "Arjun Mehta",
+        "meal": "Lunch",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 5,
+        "student": "Siddharth Rao",
+        "meal": "Dinner",
+        "date": "2026-12-27",
+        "status": "Opted out"
+      },
+      {
+        "id": 6,
+        "student": "Nikhil Joshi",
+        "meal": "Lunch",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 7,
+        "student": "Pranav Nair",
+        "meal": "Breakfast",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 8,
+        "student": "Harshit Gupta",
+        "meal": "Snacks",
+        "date": "2026-12-27",
+        "status": "Opted out"
+      },
+      {
+        "id": 9,
+        "student": "Kartik Sharma",
+        "meal": "Dinner",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 10,
+        "student": "Vivaan Reddy",
+        "meal": "Lunch",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 11,
+        "student": "Manav Kulkarni",
+        "meal": "Breakfast",
+        "date": "2026-12-27",
+        "status": "Opted out"
+      },
+      {
+        "id": 12,
+        "student": "Ishaan Kapoor",
+        "meal": "Dinner",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 13,
+        "student": "Varun Saxena",
+        "meal": "Lunch",
+        "date": "2026-12-27",
+        "status": "Attending"
+      },
+      {
+        "id": 14,
+        "student": "Omkar Pawar",
+        "meal": "Snacks",
+        "date": "2026-12-27",
+        "status": "Attending"
       }
     ],
     "feedback": [
@@ -227,7 +806,7 @@
         "student": "Kabir Ali",
         "meal": "Lunch",
         "rating": "4",
-        "comment": "Good rajma"
+        "comment": "Good rajma and fresh chapati"
       },
       {
         "id": 2,
@@ -235,6 +814,62 @@
         "meal": "Dinner",
         "rating": "2",
         "comment": "Roti was hard"
+      },
+      {
+        "id": 3,
+        "student": "Udit",
+        "meal": "Breakfast",
+        "rating": "5",
+        "comment": "Aloo prantha with curd was awesome"
+      },
+      {
+        "id": 4,
+        "student": "Aditya Verma",
+        "meal": "Snacks",
+        "rating": "4",
+        "comment": "Samosa was crispy and hot"
+      },
+      {
+        "id": 5,
+        "student": "Arjun Mehta",
+        "meal": "Lunch",
+        "rating": "5",
+        "comment": "Matar paneer tasted homely"
+      },
+      {
+        "id": 6,
+        "student": "Siddharth Rao",
+        "meal": "Dinner",
+        "rating": "3",
+        "comment": "Dal makhani could use less salt"
+      },
+      {
+        "id": 7,
+        "student": "Pranav Nair",
+        "meal": "Breakfast",
+        "rating": "4",
+        "comment": "Fresh fruits and hot tea were great"
+      },
+      {
+        "id": 8,
+        "student": "Kartik Sharma",
+        "meal": "Snacks",
+        "rating": "3",
+        "comment": "Tea was slightly cold by 5:30 pm"
+      },
+      {
+        "id": 9,
+        "student": "Ishaan Kapoor",
+        "meal": "Dinner",
+        "rating": "5",
+        "comment": "Kheer sevai dessert was delicious"
+      },
+      {
+        "id": 10,
+        "student": "Varun Saxena",
+        "meal": "Lunch",
+        "rating": "4",
+        "comment": "Quick serving line today"
       }
     ],
     "tasks": [
@@ -258,6 +893,55 @@
         "owner": "Dr. Meera Nair",
         "due": "2026-12-26",
         "status": "Done"
+      },
+      {
+        "id": 4,
+        "task": "Verify F29 & F30 inventory",
+        "owner": "Ramesh Kumar",
+        "due": "2026-12-28",
+        "status": "Pending"
+      },
+      {
+        "id": 5,
+        "task": "Monthly fire extinguisher check",
+        "owner": "Vikram Singh",
+        "due": "2026-12-29",
+        "status": "Pending"
+      },
+      {
+        "id": 6,
+        "task": "Audit Sunday special menu supply",
+        "owner": "Sunita Devi",
+        "due": "2026-12-27",
+        "status": "Done"
+      },
+      {
+        "id": 7,
+        "task": "Replace tubelight in F31",
+        "owner": "Ramesh Kumar",
+        "due": "2026-12-27",
+        "status": "Pending"
+      },
+      {
+        "id": 8,
+        "task": "Compile December fee defaulters list",
+        "owner": "Dr. Meera Nair",
+        "due": "2026-12-28",
+        "status": "Done"
+      },
+      {
+        "id": 9,
+        "task": "Update visitor gate log backup",
+        "owner": "Vikram Singh",
+        "due": "2026-12-27",
+        "status": "Done"
+      },
+      {
+        "id": 10,
+        "task": "Deep clean dining hall exhaust",
+        "owner": "Sunita Devi",
+        "due": "2026-12-30",
+        "status": "Pending"
       }
     ],
     "fees": [
@@ -280,26 +964,1106 @@
       {
         "id": 3,
         "student": "Udit",
-        "head": "Hostel fee (previous)",
+        "head": "Hostel fee (Sem 1)",
         "amount": "24000",
         "due": "2026-07-10",
-        "status": "Paid"
+        "status": "Paid",
+        "paidOn": "2026-07-02 10:12",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120441373",
+        "utr": "636120441373",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 1419",
+        "receiptNo": "HC-DEMO-0003"
       },
       {
         "id": 4,
+        "student": "Udit",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-01 14:20",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636120455164",
+        "utr": "636120455164",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 1492",
+        "receiptNo": "HC-DEMO-0004"
+      },
+      {
+        "id": 5,
+        "student": "Udit",
+        "head": "Wi-Fi & Gym fee",
+        "amount": "1500",
+        "due": "2027-01-15",
+        "status": "Due"
+      },
+      {
+        "id": 6,
+        "student": "Kabir Ali",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-11 11:13",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636120482746",
+        "utr": "636120482746",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 1638",
+        "receiptNo": "HC-DEMO-0006"
+      },
+      {
+        "id": 7,
         "student": "Kabir Ali",
         "head": "Mess fee",
         "amount": "9000",
         "due": "2027-01-05",
-        "status": "Paid"
+        "status": "Paid",
+        "paidOn": "2026-12-13 15:22",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120496537",
+        "utr": "636120496537",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 1711",
+        "receiptNo": "HC-DEMO-0007"
       },
       {
-        "id": 5,
+        "id": 8,
+        "student": "Kabir Ali",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-03 10:17",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636120510328",
+        "utr": "636120510328",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 1784",
+        "receiptNo": "HC-DEMO-0008"
+      },
+      {
+        "id": 9,
+        "student": "Kabir Ali",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-02 14:24",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636120524119",
+        "utr": "636120524119",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 1857",
+        "receiptNo": "HC-DEMO-0009"
+      },
+      {
+        "id": 10,
         "student": "Rohan Iyer",
         "head": "Hostel fee",
         "amount": "24000",
         "due": "2027-01-10",
         "status": "Due"
+      },
+      {
+        "id": 11,
+        "student": "Rohan Iyer",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 12,
+        "student": "Rohan Iyer",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-04 10:22",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636120565492",
+        "utr": "636120565492",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 2076",
+        "receiptNo": "HC-DEMO-0012"
+      },
+      {
+        "id": 13,
+        "student": "Dev Patel",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 14,
+        "student": "Dev Patel",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 15,
+        "student": "Dev Patel",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-05 10:27",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120606865",
+        "utr": "636120606865",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 2295",
+        "receiptNo": "HC-DEMO-0015"
+      },
+      {
+        "id": 16,
+        "student": "Dev Patel",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-04 14:32",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636120620656",
+        "utr": "636120620656",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 2368",
+        "receiptNo": "HC-DEMO-0016"
+      },
+      {
+        "id": 17,
+        "student": "Aditya Verma",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-14 11:22",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636120634447",
+        "utr": "636120634447",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 2441",
+        "receiptNo": "HC-DEMO-0017"
+      },
+      {
+        "id": 18,
+        "student": "Aditya Verma",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 19,
+        "student": "Aditya Verma",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-06 10:32",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120662029",
+        "utr": "636120662029",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 2587",
+        "receiptNo": "HC-DEMO-0019"
+      },
+      {
+        "id": 20,
+        "student": "Aditya Verma",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-05 14:36",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636120675820",
+        "utr": "636120675820",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 2660",
+        "receiptNo": "HC-DEMO-0020"
+      },
+      {
+        "id": 21,
+        "student": "Arjun Mehta",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-15 11:25",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636120689611",
+        "utr": "636120689611",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 2733",
+        "receiptNo": "HC-DEMO-0021"
+      },
+      {
+        "id": 22,
+        "student": "Arjun Mehta",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-17 15:50",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636120703402",
+        "utr": "636120703402",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 2806",
+        "receiptNo": "HC-DEMO-0022"
+      },
+      {
+        "id": 23,
+        "student": "Arjun Mehta",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-07 10:37",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120717193",
+        "utr": "636120717193",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 2879",
+        "receiptNo": "HC-DEMO-0023"
+      },
+      {
+        "id": 24,
+        "student": "Siddharth Rao",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 25,
+        "student": "Siddharth Rao",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-18 15:17",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636120744775",
+        "utr": "636120744775",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 3025",
+        "receiptNo": "HC-DEMO-0025"
+      },
+      {
+        "id": 26,
+        "student": "Siddharth Rao",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-08 10:42",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636120758566",
+        "utr": "636120758566",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 3098",
+        "receiptNo": "HC-DEMO-0026"
+      },
+      {
+        "id": 27,
+        "student": "Siddharth Rao",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-02 14:44",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120772357",
+        "utr": "636120772357",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 3171",
+        "receiptNo": "HC-DEMO-0027"
+      },
+      {
+        "id": 28,
+        "student": "Siddharth Rao",
+        "head": "Wi-Fi & Gym fee",
+        "amount": "1500",
+        "due": "2027-01-15",
+        "status": "Due"
+      },
+      {
+        "id": 29,
+        "student": "Nikhil Joshi",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-17 11:31",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636120799939",
+        "utr": "636120799939",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 3317",
+        "receiptNo": "HC-DEMO-0029"
+      },
+      {
+        "id": 30,
+        "student": "Nikhil Joshi",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 31,
+        "student": "Nikhil Joshi",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-09 10:47",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120827521",
+        "utr": "636120827521",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 3463",
+        "receiptNo": "HC-DEMO-0031"
+      },
+      {
+        "id": 32,
+        "student": "Nikhil Joshi",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-03 14:48",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636120841312",
+        "utr": "636120841312",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 3536",
+        "receiptNo": "HC-DEMO-0032"
+      },
+      {
+        "id": 33,
+        "student": "Pranav Nair",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 34,
+        "student": "Pranav Nair",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-20 15:31",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636120868894",
+        "utr": "636120868894",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 3682",
+        "receiptNo": "HC-DEMO-0034"
+      },
+      {
+        "id": 35,
+        "student": "Pranav Nair",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-02 10:52",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120882685",
+        "utr": "636120882685",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 3755",
+        "receiptNo": "HC-DEMO-0035"
+      },
+      {
+        "id": 36,
+        "student": "Harshit Gupta",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 37,
+        "student": "Harshit Gupta",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 38,
+        "student": "Harshit Gupta",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-03 10:12",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636120924058",
+        "utr": "636120924058",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 3974",
+        "receiptNo": "HC-DEMO-0038"
+      },
+      {
+        "id": 39,
+        "student": "Harshit Gupta",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-05 14:21",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120937849",
+        "utr": "636120937849",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 4047",
+        "receiptNo": "HC-DEMO-0039"
+      },
+      {
+        "id": 40,
+        "student": "Kartik Sharma",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-20 11:40",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636120951640",
+        "utr": "636120951640",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 4120",
+        "receiptNo": "HC-DEMO-0040"
+      },
+      {
+        "id": 41,
+        "student": "Kartik Sharma",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-22 15:45",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636120965431",
+        "utr": "636120965431",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 4193",
+        "receiptNo": "HC-DEMO-0041"
+      },
+      {
+        "id": 42,
+        "student": "Kartik Sharma",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-04 10:17",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636120979222",
+        "utr": "636120979222",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 4266",
+        "receiptNo": "HC-DEMO-0042"
+      },
+      {
+        "id": 43,
+        "student": "Kartik Sharma",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-01 14:25",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636120993013",
+        "utr": "636120993013",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 4339",
+        "receiptNo": "HC-DEMO-0043"
+      },
+      {
+        "id": 44,
+        "student": "Vivaan Reddy",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 45,
+        "student": "Vivaan Reddy",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-23 15:52",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121020595",
+        "utr": "636121020595",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 4485",
+        "receiptNo": "HC-DEMO-0045"
+      },
+      {
+        "id": 46,
+        "student": "Vivaan Reddy",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-05 10:22",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121034386",
+        "utr": "636121034386",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 4558",
+        "receiptNo": "HC-DEMO-0046"
+      },
+      {
+        "id": 47,
+        "student": "Manav Kulkarni",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-22 11:46",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636121048177",
+        "utr": "636121048177",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 4631",
+        "receiptNo": "HC-DEMO-0047"
+      },
+      {
+        "id": 48,
+        "student": "Manav Kulkarni",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-24 15:19",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121061968",
+        "utr": "636121061968",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 4704",
+        "receiptNo": "HC-DEMO-0048"
+      },
+      {
+        "id": 49,
+        "student": "Manav Kulkarni",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-06 10:27",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121075759",
+        "utr": "636121075759",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 4777",
+        "receiptNo": "HC-DEMO-0049"
+      },
+      {
+        "id": 50,
+        "student": "Manav Kulkarni",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-03 14:33",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121089550",
+        "utr": "636121089550",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 4850",
+        "receiptNo": "HC-DEMO-0050"
+      },
+      {
+        "id": 51,
+        "student": "Manav Kulkarni",
+        "head": "Wi-Fi & Gym fee",
+        "amount": "1500",
+        "due": "2027-01-15",
+        "status": "Paid",
+        "paidOn": "2026-12-20 09:42",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636121103341",
+        "utr": "636121103341",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 4923",
+        "receiptNo": "HC-DEMO-0051"
+      },
+      {
+        "id": 52,
+        "student": "Tanishq Bansal",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 53,
+        "student": "Tanishq Bansal",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 54,
+        "student": "Tanishq Bansal",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-07 10:32",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121144714",
+        "utr": "636121144714",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 5142",
+        "receiptNo": "HC-DEMO-0054"
+      },
+      {
+        "id": 55,
+        "student": "Tanishq Bansal",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-04 14:37",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636121158505",
+        "utr": "636121158505",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 5215",
+        "receiptNo": "HC-DEMO-0055"
+      },
+      {
+        "id": 56,
+        "student": "Yashwant Singh",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-24 11:52",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121172296",
+        "utr": "636121172296",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 5288",
+        "receiptNo": "HC-DEMO-0056"
+      },
+      {
+        "id": 57,
+        "student": "Yashwant Singh",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 58,
+        "student": "Yashwant Singh",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-08 10:37",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121199878",
+        "utr": "636121199878",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 5434",
+        "receiptNo": "HC-DEMO-0058"
+      },
+      {
+        "id": 59,
+        "student": "Dhruv Malhotra",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 60,
+        "student": "Dhruv Malhotra",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-13 15:40",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121227460",
+        "utr": "636121227460",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 5580",
+        "receiptNo": "HC-DEMO-0060"
+      },
+      {
+        "id": 61,
+        "student": "Dhruv Malhotra",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-09 10:42",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121241251",
+        "utr": "636121241251",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 5653",
+        "receiptNo": "HC-DEMO-0061"
+      },
+      {
+        "id": 62,
+        "student": "Dhruv Malhotra",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-01 14:45",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121255042",
+        "utr": "636121255042",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 5726",
+        "receiptNo": "HC-DEMO-0062"
+      },
+      {
+        "id": 63,
+        "student": "Aman Tiwari",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-10 11:13",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636121268833",
+        "utr": "636121268833",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 5799",
+        "receiptNo": "HC-DEMO-0063"
+      },
+      {
+        "id": 64,
+        "student": "Aman Tiwari",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-14 15:47",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121282624",
+        "utr": "636121282624",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 5872",
+        "receiptNo": "HC-DEMO-0064"
+      },
+      {
+        "id": 65,
+        "student": "Aman Tiwari",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-02 10:47",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121296415",
+        "utr": "636121296415",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 5945",
+        "receiptNo": "HC-DEMO-0065"
+      },
+      {
+        "id": 66,
+        "student": "Aman Tiwari",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-02 14:49",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121310206",
+        "utr": "636121310206",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 6018",
+        "receiptNo": "HC-DEMO-0066"
+      },
+      {
+        "id": 67,
+        "student": "Reyansh Chatterjee",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 68,
+        "student": "Reyansh Chatterjee",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 69,
+        "student": "Reyansh Chatterjee",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-03 10:52",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121351579",
+        "utr": "636121351579",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 6237",
+        "receiptNo": "HC-DEMO-0069"
+      },
+      {
+        "id": 70,
+        "student": "Ishaan Kapoor",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-12 11:19",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121365370",
+        "utr": "636121365370",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 6310",
+        "receiptNo": "HC-DEMO-0070"
+      },
+      {
+        "id": 71,
+        "student": "Ishaan Kapoor",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 72,
+        "student": "Ishaan Kapoor",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-04 10:12",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121392952",
+        "utr": "636121392952",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 6456",
+        "receiptNo": "HC-DEMO-0072"
+      },
+      {
+        "id": 73,
+        "student": "Ishaan Kapoor",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-04 14:22",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121406743",
+        "utr": "636121406743",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 6529",
+        "receiptNo": "HC-DEMO-0073"
+      },
+      {
+        "id": 74,
+        "student": "Ishaan Kapoor",
+        "head": "Wi-Fi & Gym fee",
+        "amount": "1500",
+        "due": "2027-01-15",
+        "status": "Due"
+      },
+      {
+        "id": 75,
+        "student": "Kunal Deshmukh",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 76,
+        "student": "Kunal Deshmukh",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-17 15:28",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121448116",
+        "utr": "636121448116",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 6748",
+        "receiptNo": "HC-DEMO-0076"
+      },
+      {
+        "id": 77,
+        "student": "Kunal Deshmukh",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-05 10:17",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121461907",
+        "utr": "636121461907",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 6821",
+        "receiptNo": "HC-DEMO-0077"
+      },
+      {
+        "id": 78,
+        "student": "Kunal Deshmukh",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-05 14:26",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121475698",
+        "utr": "636121475698",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 6894",
+        "receiptNo": "HC-DEMO-0078"
+      },
+      {
+        "id": 79,
+        "student": "Rishabh Mishra",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-14 11:25",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636121489489",
+        "utr": "636121489489",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 6967",
+        "receiptNo": "HC-DEMO-0079"
+      },
+      {
+        "id": 80,
+        "student": "Rishabh Mishra",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 81,
+        "student": "Rishabh Mishra",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-06 10:22",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121517071",
+        "utr": "636121517071",
+        "bank": "HDFC Bank \u2022\u2022\u2022\u2022 7113",
+        "receiptNo": "HC-DEMO-0081"
+      },
+      {
+        "id": 82,
+        "student": "Varun Saxena",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Paid",
+        "paidOn": "2026-12-15 11:28",
+        "method": "Net Banking (Demo)",
+        "txId": "UPI636121530862",
+        "utr": "636121530862",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 7186",
+        "receiptNo": "HC-DEMO-0082"
+      },
+      {
+        "id": 83,
+        "student": "Varun Saxena",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-19 15:42",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636121544653",
+        "utr": "636121544653",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 7259",
+        "receiptNo": "HC-DEMO-0083"
+      },
+      {
+        "id": 84,
+        "student": "Varun Saxena",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-07 10:27",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121558444",
+        "utr": "636121558444",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 7332",
+        "receiptNo": "HC-DEMO-0084"
+      },
+      {
+        "id": 85,
+        "student": "Varun Saxena",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-02 14:34",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121572235",
+        "utr": "636121572235",
+        "bank": "State Bank of India \u2022\u2022\u2022\u2022 7405",
+        "receiptNo": "HC-DEMO-0085"
+      },
+      {
+        "id": 86,
+        "student": "Omkar Pawar",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 87,
+        "student": "Omkar Pawar",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Paid",
+        "paidOn": "2026-12-20 15:49",
+        "method": "UPI \u00b7 Paytm (Demo)",
+        "txId": "UPI636121599817",
+        "utr": "636121599817",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 7551",
+        "receiptNo": "HC-DEMO-0087"
+      },
+      {
+        "id": 88,
+        "student": "Omkar Pawar",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-08 10:32",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121613608",
+        "utr": "636121613608",
+        "bank": "Axis Bank \u2022\u2022\u2022\u2022 7624",
+        "receiptNo": "HC-DEMO-0088"
+      },
+      {
+        "id": 89,
+        "student": "Omkar Pawar",
+        "head": "Mess fee (Oct\u2013Nov)",
+        "amount": "9000",
+        "due": "2026-10-05",
+        "status": "Paid",
+        "paidOn": "2026-10-03 14:38",
+        "method": "UPI \u00b7 PhonePe (Demo)",
+        "txId": "UPI636121627399",
+        "utr": "636121627399",
+        "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 7697",
+        "receiptNo": "HC-DEMO-0089"
+      },
+      {
+        "id": 90,
+        "student": "Samar Chauhan",
+        "head": "Hostel fee",
+        "amount": "24000",
+        "due": "2027-01-10",
+        "status": "Due"
+      },
+      {
+        "id": 91,
+        "student": "Samar Chauhan",
+        "head": "Mess fee",
+        "amount": "9000",
+        "due": "2027-01-05",
+        "status": "Due"
+      },
+      {
+        "id": 92,
+        "student": "Samar Chauhan",
+        "head": "Hostel fee (Sem 1)",
+        "amount": "24000",
+        "due": "2026-07-10",
+        "status": "Paid",
+        "paidOn": "2026-07-09 10:37",
+        "method": "UPI \u00b7 GPay (Demo)",
+        "txId": "UPI636121668772",
+        "utr": "636121668772",
+        "bank": "ICICI Bank \u2022\u2022\u2022\u2022 7916",
+        "receiptNo": "HC-DEMO-0092"
       }
     ],
     "notices": [
@@ -308,21 +2072,63 @@
         "title": "Water supply shutdown",
         "type": "Announcement",
         "date": "2026-12-27",
-        "details": "Block A, 10 am to 12 noon"
+        "details": "Block A, 10 am to 12 noon for tank cleaning"
       },
       {
         "id": 2,
         "title": "Interhostel cricket",
         "type": "Competition",
         "date": "2027-01-08",
-        "details": "Team entries open"
+        "details": "Team entries open at hostel office"
       },
       {
         "id": 3,
         "title": "New Year cultural night",
         "type": "Festival",
         "date": "2026-12-31",
-        "details": "Common lawn, 7 pm"
+        "details": "Common lawn, 7 pm onwards with dinner"
+      },
+      {
+        "id": 4,
+        "title": "Hostel fee deadline reminder",
+        "type": "Announcement",
+        "date": "2027-01-10",
+        "details": "Clear pending hostel & mess dues before 10 January"
+      },
+      {
+        "id": 5,
+        "title": "Wi-Fi router upgrade (Block F)",
+        "type": "Announcement",
+        "date": "2026-12-29",
+        "details": "Brief downtime 2 pm to 4 pm on floor 2"
+      },
+      {
+        "id": 6,
+        "title": "Chess open championship",
+        "type": "Competition",
+        "date": "2027-01-15",
+        "details": "Swiss format, register by 12 January"
+      },
+      {
+        "id": 7,
+        "title": "Republic Day parade practice",
+        "type": "Event",
+        "date": "2027-01-18",
+        "details": "Morning 6:30 am at Main Ground"
+      },
+      {
+        "id": 8,
+        "title": "Winter blanket collection drive",
+        "type": "Event",
+        "date": "2027-01-03",
+        "details": "Drop donations at Tagore Bhawan reception"
+      },
+      {
+        "id": 9,
+        "title": "Badminton doubles tournament",
+        "type": "Competition",
+        "date": "2027-01-22",
+        "details": "Indoor court, knockout rounds"
       }
     ],
     "events": [
@@ -331,24 +2137,64 @@
         "name": "Interhostel cricket",
         "date": "2027-01-08",
         "venue": "Main ground",
-        "registered": "24",
-        "volunteers": "4"
+        "registered": "48",
+        "volunteers": "8"
       },
       {
         "id": 2,
         "name": "New Year cultural night",
         "date": "2026-12-31",
         "venue": "Common lawn",
-        "registered": "86",
-        "volunteers": "12"
+        "registered": "124",
+        "volunteers": "16"
       },
       {
         "id": 3,
         "name": "Chess open",
         "date": "2027-01-15",
         "venue": "Common room",
-        "registered": "11",
-        "volunteers": "2"
+        "registered": "22",
+        "volunteers": "4"
+      },
+      {
+        "id": 4,
+        "name": "Table tennis smash",
+        "date": "2027-01-12",
+        "venue": "Recreation hall",
+        "registered": "30",
+        "volunteers": "5"
+      },
+      {
+        "id": 5,
+        "name": "Badminton doubles",
+        "date": "2027-01-22",
+        "venue": "Indoor court",
+        "registered": "36",
+        "volunteers": "6"
+      },
+      {
+        "id": 6,
+        "name": "Acoustic jam evening",
+        "date": "2027-01-06",
+        "venue": "Amphitheatre",
+        "registered": "58",
+        "volunteers": "7"
+      },
+      {
+        "id": 7,
+        "name": "Coding night sprint",
+        "date": "2027-01-19",
+        "venue": "Reading room",
+        "registered": "41",
+        "volunteers": "5"
+      },
+      {
+        "id": 8,
+        "name": "Republic Day celebration",
+        "date": "2027-01-26",
+        "venue": "Flag courtyard",
+        "registered": "95",
+        "volunteers": "14"
       }
     ],
     "results": [
@@ -369,6 +2215,48 @@
         "hostel": "Kaveri Hostel",
         "competition": "Football",
         "points": "80"
+      },
+      {
+        "id": 4,
+        "hostel": "Ganga Bhawan",
+        "competition": "Volleyball",
+        "points": "75"
+      },
+      {
+        "id": 5,
+        "hostel": "Tagore Bhawan",
+        "competition": "Quiz Bowl",
+        "points": "90"
+      },
+      {
+        "id": 6,
+        "hostel": "Narmada Hostel",
+        "competition": "Basketball",
+        "points": "105"
+      },
+      {
+        "id": 7,
+        "hostel": "Kaveri Hostel",
+        "competition": "Music Battle",
+        "points": "85"
+      },
+      {
+        "id": 8,
+        "hostel": "Ganga Bhawan",
+        "competition": "Badminton",
+        "points": "70"
+      },
+      {
+        "id": 9,
+        "hostel": "Tagore Bhawan",
+        "competition": "Chess",
+        "points": "65"
+      },
+      {
+        "id": 10,
+        "hostel": "Kaveri Hostel",
+        "competition": "Table Tennis",
+        "points": "60"
       }
     ],
     "contacts": [
@@ -376,49 +2264,85 @@
         "id": 1,
         "name": "Prof. R. Menon",
         "role": "Chief Warden",
-        "phone": "+91 00000 00001"
+        "phone": "+91 98100 00001"
       },
       {
         "id": 2,
         "name": "Dr. Meera Nair",
         "role": "Warden",
-        "phone": "+91 00000 00002"
+        "phone": "+91 98100 00002"
       },
       {
         "id": 3,
-        "name": "Hostel Office",
-        "role": "Hostel office",
-        "phone": "+91 00000 00003"
+        "name": "Dr. Sanjay Kulkarni",
+        "role": "Assistant Warden (Block F)",
+        "phone": "+91 98100 00009"
       },
       {
         "id": 4,
-        "name": "Ramesh Kumar",
-        "role": "Worker",
-        "phone": "+91 00000 00004"
+        "name": "Hostel Office",
+        "role": "Hostel office",
+        "phone": "+91 98100 00003"
       },
       {
         "id": 5,
-        "name": "Sunita Devi",
-        "role": "Mess staff",
-        "phone": "+91 00000 00005"
+        "name": "Ramesh Kumar",
+        "role": "Worker (Maintenance)",
+        "phone": "+91 98100 00004"
       },
       {
         "id": 6,
-        "name": "Vikram Singh",
-        "role": "Security",
-        "phone": "+91 00000 00006"
+        "name": "Mahesh Yadav",
+        "role": "Worker (Electrician)",
+        "phone": "+91 98100 00010"
       },
       {
         "id": 7,
-        "name": "Neha Gupta",
-        "role": "Student representative",
-        "phone": "+91 00000 00007"
+        "name": "Suresh Pal",
+        "role": "Worker (Plumbing)",
+        "phone": "+91 98100 00011"
       },
       {
         "id": 8,
+        "name": "Sunita Devi",
+        "role": "Mess staff (Supervisor)",
+        "phone": "+91 98100 00005"
+      },
+      {
+        "id": 9,
+        "name": "Kiran Sharma",
+        "role": "Mess staff (Accounts)",
+        "phone": "+91 98100 00012"
+      },
+      {
+        "id": 10,
+        "name": "Vikram Singh",
+        "role": "Security (Head Guard)",
+        "phone": "+91 98100 00006"
+      },
+      {
+        "id": 11,
+        "name": "Rajesh Thakur",
+        "role": "Security (Gate Desk)",
+        "phone": "+91 98100 00013"
+      },
+      {
+        "id": 12,
+        "name": "Neha Gupta",
+        "role": "Student representative",
+        "phone": "+91 98100 00007"
+      },
+      {
+        "id": 13,
         "name": "Campus Medical Desk",
+        "role": "Emergency (24x7)",
+        "phone": "+91 98100 00008"
+      },
+      {
+        "id": 14,
+        "name": "Campus Ambulance",
         "role": "Emergency",
-        "phone": "+91 00000 00008"
+        "phone": "+91 98100 00014"
       }
     ],
     "signups": [],
@@ -440,7 +2364,7 @@
       {
         "id": 3,
         "to": "All",
-        "text": "New notice: water supply shutdown",
+        "text": "New notice: water supply shutdown in Block A",
         "link": "notices",
         "read": ""
       },
@@ -463,6 +2387,48 @@
         "to": "All",
         "text": "Reminder: cultural night on 31 December",
         "link": "notices",
+        "read": ""
+      },
+      {
+        "id": 7,
+        "to": "Warden",
+        "text": "5 leave/room applications pending approval",
+        "link": "applications",
+        "read": ""
+      },
+      {
+        "id": 8,
+        "to": "Warden",
+        "text": "High priority complaint: Wi-Fi drops in Block F",
+        "link": "complaints",
+        "read": ""
+      },
+      {
+        "id": 9,
+        "to": "Warden",
+        "text": "2 students currently awaiting room allocation",
+        "link": "hostel",
+        "read": ""
+      },
+      {
+        "id": 10,
+        "to": "All",
+        "text": "Interhostel cricket registrations are live",
+        "link": "notices",
+        "read": ""
+      },
+      {
+        "id": 11,
+        "to": "Student",
+        "text": "Hostel fee due on 10 January",
+        "link": "fees",
+        "read": ""
+      },
+      {
+        "id": 12,
+        "to": "Warden",
+        "text": "December fee collection summary updated",
+        "link": "fees",
         "read": ""
       }
     ]

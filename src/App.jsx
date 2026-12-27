@@ -4,6 +4,7 @@ import {
   Navigate,
   Route,
   Routes,
+  useLocation,
   useNavigate,
 } from "react-router-dom";
 import {
@@ -142,8 +143,18 @@ export default function App() {
   const [open, setOpen] = useState(window.innerWidth >= 1024);
   const [q, setQ] = useState(""),
     [panel, setPanel] = useState(""),
-    [bell, setBell] = useState(false);
+    [bell, setBell] = useState(false),
+    [supa, setSupa] = useState(null);
   const nav = useNavigate();
+  const loc = useLocation();
+  useEffect(() => {
+    if (panel === "Settings" && state && ["Warden", "Administrator"].includes(state.user.role)) {
+      setSupa({ loading: true });
+      api("supabase_status")
+        .then(setSupa)
+        .catch((e) => setSupa({ connected: false, message: e.message }));
+    }
+  }, [panel, state]);
   async function refresh() {
     try {
       set(await api("state"));
@@ -264,7 +275,7 @@ export default function App() {
         >
           <Bell />
           {unread > 0 && (
-            <span className="absolute -top-2 -right-2 bg-red-600 rounded-full text-xs px-1.5">
+            <span className="bell-badge absolute -top-2 -right-2 bg-red-600 rounded-full text-xs px-1.5">
               {unread}
             </span>
           )}
@@ -285,7 +296,7 @@ export default function App() {
         </button>
       </header>
       {bell && (
-        <div className="fixed top-14 right-2 w-[min(24rem,95vw)] max-h-[70vh] overflow-auto z-40 shadow-xl">
+        <div className="fixed top-14 right-2 w-[min(24rem,95vw)] max-h-[70vh] overflow-auto z-40 shadow-xl dropdown-pop">
           <Notifications {...ctx} done={() => setBell(false)} />
         </div>
       )}
@@ -323,7 +334,7 @@ export default function App() {
                 key={p}
                 path={"/" + p}
                 element={
-                  <>
+                  <div key={loc.pathname} className="page-enter space-y-5">
                     {p ? (
                       <h1>{l}</h1>
                     ) : (
@@ -358,7 +369,7 @@ export default function App() {
                       </div>
                     )}
                     <Page key={uid} {...ctx} />
-                  </>
+                  </div>
                 }
               />
             );
@@ -380,24 +391,50 @@ export default function App() {
               <br />
               {role === "Student" && (
                 <p>
-                  Room {db.students[0].room} · {db.students[0].mobile}
+                  Room {db.students[0].room} · {db.students[0].branch || "CSE"} · {db.students[0].mobile}
                 </p>
               )}
               {COLLEGE} (fictional)
             </div>
           ) : (
-            <>
-              <p>Display density</p>
-              <button
-                className="btn2 mt-3"
-                onClick={() => {
-                  document.body.classList.toggle("compact");
-                  setPanel("");
-                }}
-              >
-                Toggle compact tables
-              </button>
-            </>
+            <div className="space-y-4">
+              <div>
+                <p className="mb-2">Display density</p>
+                <button
+                  className="btn2"
+                  onClick={() => {
+                    document.body.classList.toggle("compact");
+                    setPanel("");
+                  }}
+                >
+                  Toggle compact tables
+                </button>
+              </div>
+              {["Warden", "Administrator"].includes(role) && (
+                <div className="pt-3 border-t border-slate-200 space-y-1.5">
+                  <b className="text-sm">Supabase database (standby)</b>
+                  {supa?.loading ? (
+                    <p className="text-xs">Checking transaction pooler…</p>
+                  ) : supa ? (
+                    <>
+                      <span
+                        className={
+                          "inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold " +
+                          (supa.connected
+                            ? "bg-green-100 text-green-800"
+                            : "bg-amber-100 text-amber-800")
+                        }
+                      >
+                        {supa.connected
+                          ? "Connected · Standby"
+                          : "Not connected · Using local SQLite"}
+                      </span>
+                      <p className="text-xs">{supa.message}</p>
+                    </>
+                  ) : null}
+                </div>
+              )}
+            </div>
           )}
         </Modal>
       )}

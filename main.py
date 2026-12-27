@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+import supabase_db
 
 app = FastAPI(docs_url=None, redoc_url=None)
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -53,12 +54,13 @@ def initialize():
   """)
         if db.execute("select count(*) from campus").fetchone()[0]:
             return
-        seed = json.loads(Path("seed.json").read_text())
+        seed = json.loads(Path("seed.json").read_text(encoding="utf-8"))
         d = seed["SEED"]
         for i, r in enumerate(d["students"]):
             r.update(
                 roll=f"CS{101+i}",
-                mobile=f"900000000{i}",
+                mobile=r.get("mobile") or f"981001{1001+i}",
+                branch=r.get("branch") or "CSE",
                 presence="IN" if i % 2 else "OUT",
             )
             account(db, r["roll"], r["name"], "Student", "test123")
@@ -146,16 +148,16 @@ def change(db, d, u, b):
             "complaints": staff or r in ("Student", "Hostel Worker"),
             "students": staff,
             "menu": r == "Mess Staff",
-            "fees": r == "Student",
+            "fees": r == "Student" or staff,
             "tasks": r in ("Mess Staff", "Hostel Worker"),
             "visitors": staff or r == "Security Guard",
         }
         require(allowed.get(k))
         fields = {
-            "students": "room status mobile",
+            "students": "room status mobile branch",
             "applications": "status",
             "complaints": "worker status",
-            "fees": "status",
+            "fees": "status paidOn method txId utr bank receiptNo",
             "menu": "breakfast lunch snacks dinner",
             "tasks": "status",
             "visitors": "out",
@@ -204,6 +206,7 @@ def change(db, d, u, b):
             "Use a unique name and roll number",
         )
         account(db, v["roll"], v["name"], "Student", v.pop("password"))
+        v.setdefault("branch", "CSE")
         v.update(room="-", status="Unallocated", presence="IN")
     if r == "Student" and k != "notifications":
         v["student"] = n
@@ -281,6 +284,61 @@ def api(op: str, b: dict, request: Request, response: Response):
 
         if op == "state":
             return dict(user=u, db=visible(d, u), today=today)
+        if op == "supabase_status":
+            require(staff)
+            return supabase_db.check_connection()
+        if op == "create_fee":
+            require(staff)
+            head = str(b.get("head", "")).strip()
+            amount = str(b.get("amount", "")).strip()
+            due = str(b.get("due", "")).strip()
+            scope = str(b.get("scope", "all")).strip()
+            target = str(b.get("target", "")).strip()
+            note = str(b.get("note", "")).strip()
+            require(head and amount and due, "Fill in fee name, amount, and due date")
+            try:
+                require(float(amount) > 0, "Amount must be positive")
+            except ValueError:
+                raise HTTPException(400, "Invalid amount")
+            active_students = [s for s in d["students"] if s.get("status") != "Inactive"]
+            if scope == "student":
+                recipients = [s for s in active_students if s["name"] == target]
+            elif scope == "room":
+                recipients = [s for s in active_students if s.get("room") == target]
+            elif scope == "block":
+                block_rooms = {rm["room"] for rm in d["rooms"] if rm.get("block") == target}
+                recipients = [s for s in active_students if s.get("room") in block_rooms]
+            else:
+                recipients = active_students
+            require(recipients, "No matching active students found")
+            next_fee_id = max([x["id"] for x in d["fees"]] + [0]) + 1
+            next_note_id = max([x["id"] for x in d["notifications"]] + [0]) + 1
+            created = 0
+            for s in recipients:
+                entry = {
+                    "id": next_fee_id,
+                    "student": s["name"],
+                    "head": head,
+                    "amount": str(int(float(amount)) if float(amount).is_integer() else round(float(amount), 2)),
+                    "due": due,
+                    "status": "Due",
+                }
+                if note:
+                    entry["note"] = note
+                d["fees"].insert(0, entry)
+                d["notifications"].insert(0, {
+                    "id": next_note_id,
+                    "to": "Student",
+                    "target": s["name"],
+                    "text": f"New fee added: {head} of ₹{entry['amount']} due on {due}",
+                    "link": "fees",
+                    "read": "",
+                })
+                next_fee_id += 1
+                next_note_id += 1
+                created += 1
+            save()
+            return dict(created=created, head=head)
         if op == "change":
             try:
                 change(db, d, u, b)
@@ -409,6 +467,11 @@ def api(op: str, b: dict, request: Request, response: Response):
             )
             return dict(one("select * from scan_logs where id=?", cur.lastrowid))
         raise HTTPException(404, "Unknown operation")
+
+
+@app.get("/api/supabase/status")
+def supabase_status():
+    return supabase_db.check_connection()
 
 
 @app.get("/")

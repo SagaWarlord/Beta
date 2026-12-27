@@ -55,3 +55,439 @@ aside a.bg-blue-700{background:linear-gradient(100deg,#7c3aed,#c026d3);color:#ff
 ::view-transition-old(root),::view-transition-new(root){animation-duration:1.2s;animation-timing-function:ease-in-out}
 @media(prefers-reduced-motion:reduce){::view-transition-old(root),::view-transition-new(root){animation:none}}
 td[data-field=breakfast],td[data-field=lunch],td[data-field=snacks],td[data-field=dinner]{white-space:normal;min-width:11rem;vertical-align:top}
+
+/* ===== Smooth UI Motion & Interactive Polish ===== */
+@keyframes pageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rowEnter {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modalPop {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes backdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes dropdownPop {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes barGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes heroShine {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  55%, 100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+@keyframes auraDrift {
+  0%, 100% {
+    transform: translate(0, 0) scale(1);
+  }
+  50% {
+    transform: translate(-3%, 2.5%) scale(1.06);
+  }
+}
+
+@keyframes bellPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 6px rgba(239, 68, 68, 0);
+  }
+}
+
+@keyframes checkPop {
+  0% {
+    transform: scale(0.2) rotate(-18deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.12) rotate(4deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+body {
+  overflow-x: hidden;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -15%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 18% 22%, color-mix(in srgb, var(--violet) 16%, transparent), transparent 36%),
+    radial-gradient(circle at 82% 76%, color-mix(in srgb, var(--cyan) 14%, transparent), transparent 38%),
+    radial-gradient(circle at 60% 10%, color-mix(in srgb, var(--pink) 9%, transparent), transparent 30%);
+  animation: auraDrift 18s ease-in-out infinite;
+  will-change: transform;
+}
+
+.page-enter {
+  animation: pageEnter 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.loginbox {
+  animation: modalPop 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hero {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  animation: heroShine 7.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.card {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s ease,
+    border-color 0.28s ease;
+}
+
+.stat-card {
+  animation: fadeUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.stat-card:hover {
+  transform: translateY(-4px) scale(1.015);
+  box-shadow: 0 14px 36px -10px color-mix(in srgb, var(--c) var(--glow), transparent);
+}
+
+.dash .card {
+  animation: fadeUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.dash .card:nth-child(2) { animation-delay: 80ms; }
+.dash .card:nth-child(3) { animation-delay: 150ms; }
+
+.row-enter {
+  animation: rowEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.card tbody tr {
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.modal-backdrop {
+  animation: backdropIn 0.22s ease both;
+}
+
+.modal-pop {
+  animation: modalPop 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.dropdown-pop {
+  transform-origin: top right;
+  animation: dropdownPop 0.25s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.bell-badge {
+  animation: bellPulse 2.2s ease-in-out infinite;
+}
+
+.bar-fill {
+  transform-origin: left center;
+  animation: barGrow 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.btn,
+.btn2,
+.tab-pill {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.24s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    filter 0.2s ease;
+}
+
+.btn:active,
+.btn2:active,
+.tab-pill:active {
+  transform: scale(0.96);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 26px -6px #a855f7cc;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+aside.fixed {
+  transition: width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+main.workspace {
+  transition: margin-left 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+aside a {
+  transition: background-color 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, box-shadow 0.25s ease;
+}
+
+aside a:hover {
+  transform: translateX(4px);
+}
+
+.fade-pop {
+  animation: fadeUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ===== Room Category Cards & Accordion ===== */
+.room-chip {
+  background: var(--soft);
+  border-color: color-mix(in srgb, var(--cyan) 50%, var(--line));
+  min-width: 112px;
+  animation: fadeUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.room-chip-full {
+  border-color: color-mix(in srgb, var(--violet) 65%, var(--line));
+  background: color-mix(in srgb, var(--violet) 12%, var(--panel));
+}
+
+.room-chip:hover {
+  transform: translateY(-4px);
+  border-color: var(--cyan);
+  box-shadow: 0 10px 22px -10px color-mix(in srgb, var(--cyan) 60%, transparent);
+}
+
+.room-accordion {
+  background: color-mix(in srgb, var(--soft) 55%, var(--panel));
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: hidden;
+  animation: fadeUp 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.room-accordion:hover {
+  border-color: color-mix(in srgb, var(--violet) 55%, var(--line));
+  box-shadow: 0 8px 24px -14px color-mix(in srgb, var(--violet) 55%, transparent);
+}
+
+.room-accordion-head:hover {
+  background: color-mix(in srgb, var(--violet) 8%, transparent);
+}
+
+.room-badge {
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--violet) 26%, transparent), color-mix(in srgb, var(--cyan) 22%, transparent));
+  color: var(--cyan);
+  border: 1px solid color-mix(in srgb, var(--cyan) 35%, transparent);
+}
+
+.accordion-body {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease;
+}
+
+.accordion-body.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.pill-soft {
+  background: color-mix(in srgb, var(--cyan) 14%, transparent);
+  color: var(--cyan);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pill-branch {
+  background: color-mix(in srgb, var(--violet) 16%, transparent);
+  color: var(--violet);
+  border-radius: 8px;
+  padding: 2px 8px;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+/* ===== Fee Tabs ===== */
+.tab-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--panel);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.tab-pill:hover {
+  color: var(--text);
+  border-color: var(--violet);
+}
+
+.tab-pill.is-active {
+  background: linear-gradient(100deg, #7c3aed, #0891b2);
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--cyan) 75%, transparent);
+}
+
+/* ===== GPay-Style Receipt Modal ===== */
+.gpay-receipt {
+  background: #ffffff;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.45);
+  border: 1px solid #dadce0;
+}
+
+.gpay-stripe {
+  height: 5px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    #4285f4 0% 25%,
+    #ea4335 25% 50%,
+    #fbbc05 50% 75%,
+    #34a853 75% 100%
+  );
+}
+
+.gpay-check-ring {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #e6f4ea;
+  display: grid;
+  place-items: center;
+  animation: checkPop 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gpay-check-circle {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #1e8e3e;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px rgba(30, 142, 62, 0.38);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  .hero::after,
+  .bell-badge,
+  .page-enter,
+  .stat-card,
+  .dash .card,
+  .row-enter,
+  .modal-pop,
+  .modal-backdrop,
+  .dropdown-pop,
+  .bar-fill,
+  .room-chip,
+  .room-accordion,
+  .gpay-check-ring,
+  .loginbox {
+    animation: none !important;
+  }
+  .accordion-body,
+  .card,
+  .btn,
+  .btn2,
+  aside a {
+    transition: none !important;
+  }
+}

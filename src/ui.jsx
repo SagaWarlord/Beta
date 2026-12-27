@@ -22,15 +22,19 @@ export function ThemeButton({ className = "" }) {
   );
 }
 export const Modal = ({ title, close, children }) => (
-  <div className="fixed inset-0 z-50 bg-slate-900/50 grid place-items-center p-4">
+  <div
+    className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm grid place-items-center p-4 modal-backdrop"
+    onClick={close}
+  >
     <div
       role="dialog"
       aria-label={title}
-      className="card w-full max-w-md max-h-full overflow-auto"
+      className="card modal-pop w-full max-w-md max-h-full overflow-auto"
+      onClick={(e) => e.stopPropagation()}
     >
-      <div className="flex justify-between mb-3">
+      <div className="flex justify-between items-center mb-3">
         <h2 className="text-lg">{title}</h2>
-        <button aria-label="Close" onClick={close}>
+        <button aria-label="Close" className="hover:rotate-90 transition-transform" onClick={close}>
           <X />
         </button>
       </div>
@@ -168,8 +172,12 @@ export function Table({ title, rows, cols, actions, add }) {
             </tr>
           </thead>
           <tbody>
-            {shown.map((r) => (
-              <tr key={r.id} className="border-b border-slate-100">
+            {shown.map((r, rowIdx) => (
+              <tr
+                key={r.id}
+                className="border-b border-slate-100 row-enter"
+                style={{ animationDelay: `${Math.min(rowIdx * 22, 320)}ms` }}
+              >
                 {keys.map((k) => (
                   <td key={k} data-field={k} className="p-2">
                     {k === "status" || k === "priority" ? (
@@ -205,8 +213,12 @@ export function Table({ title, rows, cols, actions, add }) {
 }
 export const Stats = ({ items }) => (
   <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-    {items.map(([l, v]) => (
-      <div key={l} className="card border-t-4">
+    {items.map(([l, v], i) => (
+      <div
+        key={l}
+        className="card border-t-4 stat-card"
+        style={{ animationDelay: `${i * 75}ms` }}
+      >
         <div className="text-2xl font-bold">{v}</div>
         <div className="text-slate-600">{l}</div>
       </div>
@@ -218,13 +230,16 @@ export const Bars = ({ title, data }) => {
   return (
     <section className="card">
       <h2 className="text-lg mb-2">{title}</h2>
-      {data.map(([l, v]) => (
+      {data.map(([l, v], i) => (
         <div key={l} className="flex items-center gap-2 py-1">
           <span className="w-28">{l}</span>
-          <div className="flex-1 bg-slate-100 h-3 rounded">
+          <div className="flex-1 bg-slate-100 h-3 rounded overflow-hidden">
             <div
-              className="bg-blue-700 h-3 rounded"
-              style={{ width: (v / max) * 100 + "%" }}
+              className="bg-blue-700 h-3 rounded bar-fill"
+              style={{
+                width: (v / max) * 100 + "%",
+                animationDelay: `${i * 90}ms`,
+              }}
             />
           </div>
           <span className="w-20 text-right">{v.toLocaleString("en-IN")}</span>

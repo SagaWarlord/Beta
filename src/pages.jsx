@@ -1,8 +1,23 @@
 import { useEffect, useState } from "react";
 import { api } from "./Gate";
-import { HOSTEL } from "./data";
+import { COLLEGE, HOSTEL } from "./data";
 import { Link } from "react-router-dom";
 import { AddButton, Bars, Modal, Stats, Table } from "./ui";
+import { buildReceiptMeta, downloadGPayReceiptPDF } from "./receipt";
+import {
+  BedDouble,
+  CheckCircle2,
+  ChevronDown,
+  Download,
+  History,
+  Phone,
+  Plus,
+  Receipt,
+  Search,
+  Send,
+  ShieldCheck,
+  Users,
+} from "lucide-react";
 
 const staff = (r) => r === "Warden" || r === "Administrator";
 const mine = (rows, role, user) =>
@@ -297,80 +312,414 @@ function Applications({ db, role, user, insert, update, notify }) {
 }
 
 function Hostel({ db, role, user, insert, update }) {
+  const [query, setQuery] = useState("");
+  const [blockFilter, setBlockFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [openRooms, setOpenRooms] = useState(() =>
+    Object.fromEntries(db.rooms.map((r) => [r.room, true])),
+  );
+  const [pickRoom, setPickRoom] = useState({});
+
   const used = (room) => db.students.filter((s) => s.room === room).length;
-  const free = db.rooms
+  const freeRooms = db.rooms
     .filter((r) => used(r.room) < Number(r.beds))
     .map((r) => r.room);
   const gate = role === "Security Guard";
   const rooms = db.rooms.map((r) => ({
     ...r,
     occupied: r.total ?? used(r.room),
+    occupants: db.students.filter((s) => s.room === r.room),
   }));
+  const unallocated = db.students.filter(
+    (s) => s.status === "Unallocated" || s.room === "-",
+  );
   const my = db.students.find((s) => s.name === user)?.room;
+  const blocks = [...new Set(db.rooms.map((r) => r.block))].sort();
+
+  const toggleRoom = (roomName) =>
+    setOpenRooms((prev) => ({
+      ...prev,
+      [roomName]: !(prev[roomName] ?? true),
+    }));
+  const setAll = (val) =>
+    setOpenRooms(Object.fromEntries(rooms.map((r) => [r.room, val])));
+
+  const q = query.trim().toLowerCase();
+  const visibleRooms = rooms.filter((r) => {
+    if (blockFilter && r.block !== blockFilter) return false;
+    const cap = Number(r.beds);
+    if (statusFilter === "full" && r.occupied < cap) return false;
+    if (statusFilter === "vacant" && (r.occupied >= cap || r.occupied === 0))
+      return false;
+    if (statusFilter === "empty" && r.occupied > 0) return false;
+    if (!q) return true;
+    const matchRoom =
+      r.room.toLowerCase().includes(q) ||
+      `block ${r.block}`.toLowerCase().includes(q) ||
+      r.condition.toLowerCase().includes(q);
+    const matchStudent = r.occupants.some((s) =>
+      [s.name, s.roll, s.mobile, s.branch]
+        .filter(Boolean)
+        .some((v) => String(v).toLowerCase().includes(q)),
+    );
+    return matchRoom || matchStudent;
+  });
+
+  const totalBeds = rooms.reduce((a, r) => a + Number(r.beds), 0);
+  const totalOccupied = rooms.reduce((a, r) => a + r.occupied, 0);
+
   return (
     <>
       {staff(role) && (
         <>
-          <section className="card">
-            <h2 className="text-lg mb-2">Bed map by block and floor</h2>
+          <Stats
+            items={[
+              ["Total rooms", rooms.length],
+              ["Beds occupied", `${totalOccupied}/${totalBeds}`],
+              ["Available beds", Math.max(0, totalBeds - totalOccupied)],
+              ["Unallocated students", unallocated.length],
+            ]}
+          />
+
+          <section className="card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg">Bed map by block and floor</h2>
+                <p className="text-xs">
+                  Click any room card below to expand or collapse its residents.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <button className="btn2" onClick={() => setAll(true)}>
+                  Expand all
+                </button>
+                <button className="btn2" onClick={() => setAll(false)}>
+                  Collapse all
+                </button>
+              </div>
+            </div>
             <div className="flex flex-wrap gap-3">
-              {rooms.map((r) => (
-                <div
-                  key={r.id}
-                  className="border-2 border-[#0b1f4d] rounded-t-2xl p-3"
-                >
-                  <b>{r.room}</b>
-                  <div className="text-sm">
-                    Block {r.block}, floor {r.floor}
-                  </div>
-                  <div className="flex gap-1 mt-1">
-                    {Array.from({ length: Number(r.beds) }, (_, i) => (
-                      <span
-                        key={i}
-                        title={i < r.occupied ? "Occupied" : "Free"}
-                        className={
-                          "w-5 h-7 rounded border border-blue-700 " +
-                          (i < r.occupied ? "bg-blue-700" : "")
-                        }
-                      />
-                    ))}
-                  </div>
-                </div>
-              ))}
+              {rooms.map((r, idx) => {
+                const cap = Number(r.beds);
+                const full = r.occupied >= cap;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => {
+                      setOpenRooms((p) => ({ ...p, [r.room]: true }));
+                      document
+                        .getElementById("room-" + r.room)
+                        ?.scrollIntoView({ behavior: "smooth", block: "center" });
+                    }}
+                    style={{ animationDelay: `${idx * 35}ms` }}
+                    className={`room-chip text-left border-2 rounded-t-2xl rounded-b-lg p-3 transition-all ${
+                      full ? "room-chip-full" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <b>{r.room}</b>
+                      <span className="text-[11px] opacity-75">
+                        {r.occupied}/{cap}
+                      </span>
+                    </div>
+                    <div className="text-xs opacity-80">
+                      Block {r.block}, floor {r.floor}
+                    </div>
+                    <div className="flex gap-1 mt-1.5">
+                      {Array.from({ length: cap }, (_, i) => (
+                        <span
+                          key={i}
+                          title={i < r.occupied ? "Occupied" : "Free"}
+                          className={
+                            "w-5 h-7 rounded border border-blue-700 transition-transform " +
+                            (i < r.occupied ? "bg-blue-700" : "")
+                          }
+                        />
+                      ))}
+                    </div>
+                  </button>
+                );
+              })}
             </div>
           </section>
-          <Table
-            title="Student room records"
-            rows={db.students}
-            cols="name roll room status"
-            actions={(s) =>
-              s.status === "Inactive"
-                ? []
-                : s.status === "Allocated"
-                  ? [
-                      [
-                        "Vacate",
-                        () =>
-                          update("students", s.id, {
-                            room: "-",
-                            status: "Unallocated",
-                          }),
-                      ],
-                    ]
-                  : free.length
-                    ? [
-                        ...free.map((room) => [
-                          "Allocate " + room,
-                          () =>
-                            update("students", s.id, {
-                              room,
-                              status: "Allocated",
-                            }),
-                        ]),
-                      ]
-                    : []
-            }
-          />
+
+          <section className="card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-lg">Students grouped by room</h2>
+                <p className="text-xs">
+                  Showing {visibleRooms.length} of {rooms.length} rooms with
+                  name, phone number, roll no, and branch.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <div className="relative">
+                  <Search className="w-4 h-4 absolute left-2.5 top-3 opacity-60" />
+                  <input
+                    className="inp !pl-8 !w-56"
+                    placeholder="Search room, name, roll, branch…"
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                  />
+                </div>
+                <select
+                  className="inp !w-36"
+                  aria-label="Filter by block"
+                  value={blockFilter}
+                  onChange={(e) => setBlockFilter(e.target.value)}
+                >
+                  <option value="">All blocks</option>
+                  {blocks.map((b) => (
+                    <option key={b} value={b}>
+                      Block {b}
+                    </option>
+                  ))}
+                </select>
+                <select
+                  className="inp !w-40"
+                  aria-label="Filter by occupancy"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value)}
+                >
+                  <option value="">All statuses</option>
+                  <option value="full">Full rooms</option>
+                  <option value="vacant">Partially filled</option>
+                  <option value="empty">Empty rooms</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              {visibleRooms.map((r, idx) => {
+                const cap = Number(r.beds);
+                const isOpen = openRooms[r.room] ?? true;
+                const freeCount = Math.max(0, cap - r.occupied);
+                return (
+                  <div
+                    key={r.id}
+                    id={"room-" + r.room}
+                    style={{ animationDelay: `${idx * 40}ms` }}
+                    className="room-accordion card-inner"
+                  >
+                    <button
+                      type="button"
+                      className="room-accordion-head w-full flex flex-wrap items-center justify-between gap-3 p-4 text-left"
+                      onClick={() => toggleRoom(r.room)}
+                      aria-expanded={isOpen}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="room-badge">
+                          <BedDouble size={18} />
+                        </div>
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="text-base font-bold">
+                              {r.room} Room
+                            </h3>
+                            <span className="pill-soft">
+                              Block {r.block} · Floor {r.floor}
+                            </span>
+                            <span
+                              className={
+                                "rounded-full px-2.5 py-0.5 text-xs font-semibold " +
+                                (freeCount === 0
+                                  ? "bg-red-100 text-red-800"
+                                  : r.occupied === 0
+                                    ? "bg-amber-100 text-amber-800"
+                                    : "bg-green-100 text-green-800")
+                              }
+                            >
+                              {freeCount === 0
+                                ? `Full (${r.occupied}/${cap})`
+                                : `${r.occupied}/${cap} occupied · ${freeCount} free`}
+                            </span>
+                          </div>
+                          <p className="text-xs mt-0.5">
+                            {r.item} · Condition: {r.condition}
+                          </p>
+                        </div>
+                      </div>
+                      <ChevronDown
+                        size={18}
+                        className={`transition-transform duration-300 ${
+                          isOpen ? "rotate-180" : ""
+                        }`}
+                      />
+                    </button>
+
+                    <div
+                      className={`accordion-body ${isOpen ? "is-open" : ""}`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="px-4 pb-4 pt-1 border-t border-slate-100">
+                          {r.occupants.length ? (
+                            <div className="overflow-x-auto">
+                              <table className="w-full text-left whitespace-nowrap">
+                                <thead>
+                                  <tr className="border-b border-slate-200">
+                                    <th className="p-2">Student Name</th>
+                                    <th className="p-2">Roll No</th>
+                                    <th className="p-2">Branch</th>
+                                    <th className="p-2">Phone Number</th>
+                                    <th className="p-2">Presence</th>
+                                    <th className="p-2">Actions</th>
+                                  </tr>
+                                </thead>
+                                <tbody>
+                                  {r.occupants.map((s) => (
+                                    <tr
+                                      key={s.id}
+                                      className="border-b border-slate-100"
+                                    >
+                                      <td className="p-2 font-semibold">
+                                        {s.name}
+                                      </td>
+                                      <td className="p-2 font-mono text-xs">
+                                        {s.roll}
+                                      </td>
+                                      <td className="p-2">
+                                        <span className="pill-branch">
+                                          {s.branch || "CSE"}
+                                        </span>
+                                      </td>
+                                      <td className="p-2">
+                                        <span className="inline-flex items-center gap-1.5">
+                                          <Phone size={13} className="opacity-65" />
+                                          {s.mobile}
+                                        </span>
+                                      </td>
+                                      <td className="p-2">
+                                        <span
+                                          className={
+                                            "rounded-full px-2 py-0.5 text-xs font-semibold " +
+                                            (s.presence === "IN"
+                                              ? "bg-green-100 text-green-800"
+                                              : "bg-amber-100 text-amber-800")
+                                          }
+                                        >
+                                          {s.presence || "IN"}
+                                        </span>
+                                      </td>
+                                      <td className="p-2">
+                                        {s.status !== "Inactive" && (
+                                          <button
+                                            className="btn2"
+                                            onClick={() =>
+                                              update("students", s.id, {
+                                                room: "-",
+                                                status: "Unallocated",
+                                              })
+                                            }
+                                          >
+                                            Vacate
+                                          </button>
+                                        )}
+                                      </td>
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          ) : (
+                            <p className="py-3 text-sm text-slate-500">
+                              No students currently assigned to {r.room}. All{" "}
+                              {cap} beds are available.
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {!visibleRooms.length && (
+                <p className="p-4 text-center text-slate-500">
+                  No rooms match your search or filter.
+                </p>
+              )}
+            </div>
+          </section>
+
+          {unallocated.length > 0 && (
+            <section className="card space-y-3">
+              <div className="flex items-center gap-2">
+                <Users size={18} />
+                <h2 className="text-lg">
+                  Unallocated Students ({unallocated.length})
+                </h2>
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full text-left whitespace-nowrap">
+                  <thead>
+                    <tr className="border-b border-slate-200">
+                      <th className="p-2">Student Name</th>
+                      <th className="p-2">Roll No</th>
+                      <th className="p-2">Branch</th>
+                      <th className="p-2">Phone Number</th>
+                      <th className="p-2">Assign Room</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {unallocated.map((s) => (
+                      <tr key={s.id} className="border-b border-slate-100">
+                        <td className="p-2 font-semibold">{s.name}</td>
+                        <td className="p-2 font-mono text-xs">{s.roll}</td>
+                        <td className="p-2">
+                          <span className="pill-branch">
+                            {s.branch || "CSE"}
+                          </span>
+                        </td>
+                        <td className="p-2">{s.mobile}</td>
+                        <td className="p-2">
+                          {freeRooms.length ? (
+                            <div className="flex items-center gap-2">
+                              <select
+                                className="inp !w-36 !py-1.5"
+                                value={pickRoom[s.id] || ""}
+                                onChange={(e) =>
+                                  setPickRoom({
+                                    ...pickRoom,
+                                    [s.id]: e.target.value,
+                                  })
+                                }
+                              >
+                                <option value="">Select room…</option>
+                                {freeRooms.map((rm) => (
+                                  <option key={rm} value={rm}>
+                                    {rm}
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                className="btn !py-1.5"
+                                disabled={!pickRoom[s.id]}
+                                onClick={() => {
+                                  if (!pickRoom[s.id]) return;
+                                  update("students", s.id, {
+                                    room: pickRoom[s.id],
+                                    status: "Allocated",
+                                  });
+                                  setPickRoom({ ...pickRoom, [s.id]: "" });
+                                }}
+                              >
+                                Allocate
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="text-xs text-slate-500">
+                              No free rooms
+                            </span>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          )}
         </>
       )}
       {(staff(role) || role === "Student") && (
@@ -555,81 +904,744 @@ function Mess({ today, db, role, user, insert, update }) {
   );
 }
 
-function Fees({ db, role, user, update, notify }) {
-  const [pay, setPay] = useState(null),
-    [receipt, setReceipt] = useState(null);
-  const rows = mine(db.fees, role, user),
-    paid = rows.filter((r) => r.status === "Paid"),
-    due = rows.filter((r) => r.status === "Due");
+function ReceiptModal({ receipt, studentInfo, close }) {
+  const meta = buildReceiptMeta(receipt, studentInfo);
+  const amountNum = Number(receipt.amount) || 0;
+  return (
+    <div
+      className="fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm grid place-items-center p-4 modal-backdrop"
+      onClick={close}
+    >
+      <div
+        role="dialog"
+        aria-label="GPay-Style Demo Receipt"
+        className="gpay-receipt modal-pop w-full max-w-md max-h-[92vh] overflow-auto"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="gpay-stripe" />
+        <div className="p-6 text-slate-900">
+          <div className="flex items-center justify-between mb-4">
+            <span className="font-bold text-sm text-slate-700">
+              Hostel Connect Pay
+            </span>
+            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
+              GPay-Style · DEMO
+            </span>
+          </div>
+
+          <div className="flex flex-col items-center text-center mb-5">
+            <div className="gpay-check-ring mb-3">
+              <div className="gpay-check-circle">
+                <CheckCircle2 size={32} strokeWidth={2.5} color="#fff" />
+              </div>
+            </div>
+            <p className="text-sm !text-slate-600">
+              Paid to {HOSTEL} ({COLLEGE})
+            </p>
+            <div className="text-4xl font-bold tracking-tight text-slate-900 my-1.5">
+              ₹
+              {amountNum.toLocaleString("en-IN", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2,
+              })}
+            </div>
+            <p className="text-sm !text-slate-600 mb-2.5">{receipt.head}</p>
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
+              <span className="w-2 h-2 rounded-full bg-emerald-600" />
+              Completed · Dummy Transaction
+            </span>
+            <span className="text-xs text-slate-500 mt-1.5">{meta.paidOn}</span>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 space-y-2.5 text-xs mb-4">
+            <div className="flex items-center justify-between border-b border-slate-200 pb-2">
+              <span className="font-bold text-slate-800 text-sm">
+                Transaction details
+              </span>
+              <span className="font-mono text-blue-700 font-semibold">
+                {meta.receiptNo}
+              </span>
+            </div>
+            {[
+              ["UPI transaction ID", meta.txId],
+              ["UTR / Reference no.", meta.utr],
+              ["To: " + HOSTEL, meta.upiTo],
+              ["From: " + receipt.student, meta.upiFrom],
+              ["Debited bank (demo)", meta.bank],
+              ["Payment method", meta.method],
+              [
+                "Student info",
+                `${meta.roll} · ${meta.branch} · Room ${meta.room}`,
+              ],
+              ["Phone", meta.mobile],
+              ["Due date", receipt.due || "—"],
+            ].map(([k, v]) => (
+              <div
+                key={k}
+                className="flex items-start justify-between gap-3 border-b border-slate-100 last:border-0 pb-1.5 last:pb-0"
+              >
+                <span className="text-slate-500 shrink-0">{k}</span>
+                <span className="font-semibold text-slate-800 text-right break-all">
+                  {v}
+                </span>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 rounded-xl py-2 px-3 mb-3">
+            <ShieldCheck size={14} />
+            UPI · BHIM · Hostel Connect Demo Gateway
+          </div>
+
+          <div className="text-center text-[11px] bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-2.5 mb-4">
+            <b>DUMMY RECEIPT — FOR DEMONSTRATION ONLY</b>
+            <br />
+            No real money moved. Not valid proof of payment.
+          </div>
+
+          <div className="flex gap-2">
+            <button
+              className="btn flex-1 !py-2.5"
+              onClick={() => downloadGPayReceiptPDF(receipt, studentInfo)}
+            >
+              <Download size={16} />
+              Download PDF
+            </button>
+            <button className="btn2 !text-slate-700 !bg-slate-100" onClick={close}>
+              Close
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Fees({ db, role, user, today, update, notify, refresh }) {
+  const isStaff = staff(role);
+  const [tab, setTab] = useState(isStaff ? "students" : "dues");
+  const [pay, setPay] = useState(null);
+  const [receipt, setReceipt] = useState(null);
+  const [newFeeOpen, setNewFeeOpen] = useState(false);
+  const [toast, setToast] = useState("");
+  const [studentQuery, setStudentQuery] = useState("");
+  const [studentStatusFilter, setStudentStatusFilter] = useState("");
+  const [historyStudentFilter, setHistoryStudentFilter] = useState("");
+  const [historyHeadFilter, setHistoryHeadFilter] = useState("");
+  const [feeForm, setFeeForm] = useState({
+    head: "",
+    amount: "",
+    due: today,
+    scope: "all",
+    target: "",
+    note: "",
+  });
+
+  const rows = mine(db.fees, role, user);
+  const paid = rows.filter((r) => r.status === "Paid");
+  const due = rows.filter((r) => r.status === "Due");
+
+  const getStudent = (name) => db.students.find((s) => s.name === name) || {};
+
+  const studentRows = db.students.map((s) => {
+    const sf = db.fees.filter((f) => f.student === s.name);
+    const sPaid = sf.filter((f) => f.status === "Paid");
+    const sDue = sf.filter((f) => f.status === "Due");
+    const currentHostel = sf.filter(
+      (f) => f.head.toLowerCase() === "hostel fee",
+    );
+    const currentMess = sf.filter((f) => f.head.toLowerCase() === "mess fee");
+    const otherDue = sDue.filter(
+      (f) =>
+        f.head.toLowerCase() !== "hostel fee" &&
+        f.head.toLowerCase() !== "mess fee",
+    );
+    const hostelStatus = currentHostel.some((f) => f.status === "Due")
+      ? "Due"
+      : currentHostel.length
+        ? "Paid"
+        : "—";
+    const messStatus = currentMess.some((f) => f.status === "Due")
+      ? "Due"
+      : currentMess.length
+        ? "Paid"
+        : "—";
+    const overallStatus =
+      sDue.length === 0
+        ? "Paid"
+        : sPaid.some((f) => !/Sem 1|Oct–Nov|previous/i.test(f.head))
+          ? "Partial"
+          : "Due";
+    return {
+      ...s,
+      totalPaid: sum(sPaid),
+      totalDue: sum(sDue),
+      paidCount: sPaid.length,
+      dueCount: sDue.length,
+      hostelStatus,
+      messStatus,
+      otherDueAmount: sum(otherDue),
+      overallStatus,
+    };
+  });
+
+  const filteredStudents = studentRows.filter((s) => {
+    if (studentStatusFilter && s.overallStatus !== studentStatusFilter)
+      return false;
+    if (!studentQuery.trim()) return true;
+    const ql = studentQuery.toLowerCase();
+    return [s.name, s.roll, s.branch, s.room, s.mobile]
+      .filter(Boolean)
+      .some((v) => String(v).toLowerCase().includes(ql));
+  });
+
+  const feeHeads = [...new Set(paid.map((f) => f.head))];
+  const filteredHistory = paid.filter((f) => {
+    if (historyStudentFilter && f.student !== historyStudentFilter) return false;
+    if (historyHeadFilter && f.head !== historyHeadFilter) return false;
+    return true;
+  });
+
+  const markPaid = (feeRow, methodLabel = "UPI · GPay (Demo)") => {
+    const meta = buildReceiptMeta(feeRow, getStudent(feeRow.student));
+    const nowStr =
+      new Date().toLocaleString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: true,
+        timeZone: "Asia/Kolkata",
+      }) + " IST";
+    update("fees", feeRow.id, {
+      status: "Paid",
+      paidOn: nowStr,
+      method: methodLabel,
+      txId: meta.txId,
+      utr: meta.utr,
+      bank: meta.bank,
+      receiptNo: meta.receiptNo,
+    });
+    setToast(`Dummy payment recorded for ${feeRow.student} (${feeRow.head}).`);
+    setTimeout(() => setToast(""), 4500);
+    setPay(null);
+    setReceipt({
+      ...feeRow,
+      status: "Paid",
+      paidOn: nowStr,
+      method: methodLabel,
+      txId: meta.txId,
+      utr: meta.utr,
+      bank: meta.bank,
+      receiptNo: meta.receiptNo,
+    });
+  };
+
+  const submitNewFee = async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api("create_fee", feeForm);
+      setNewFeeOpen(false);
+      setFeeForm({
+        head: "",
+        amount: "",
+        due: today,
+        scope: "all",
+        target: "",
+        note: "",
+      });
+      setToast(
+        `Created "${res.head}" and assigned to ${res.created} student(s).`,
+      );
+      setTimeout(() => setToast(""), 5000);
+      refresh();
+      setTab("dues");
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+
+  const blocks = [...new Set(db.rooms.map((r) => r.block))].sort();
+  const fullyPaidCount = studentRows.filter((s) => s.totalDue === 0).length;
+  const withDuesCount = studentRows.filter((s) => s.totalDue > 0).length;
+
+  const badgeClass = (st) =>
+    st === "Paid"
+      ? "bg-green-100 text-green-800"
+      : st === "Due"
+        ? "bg-red-100 text-red-800"
+        : st === "Partial"
+          ? "bg-amber-100 text-amber-800"
+          : "bg-slate-100 text-slate-600";
+
   return (
     <>
-      <p className="card !bg-amber-50">
-        Demonstration only. No money moves and no real payment is recorded.
-      </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="card !bg-amber-50 !py-2.5 !px-4 flex-1 min-w-[260px]">
+          Demonstration only. No money moves and no real payment is recorded.
+        </p>
+        {isStaff && (
+          <button className="btn !py-3" onClick={() => setNewFeeOpen(true)}>
+            <Plus size={18} />
+            Create new fee
+          </button>
+        )}
+      </div>
+
+      {toast && (
+        <div className="card !py-3 !px-4 font-semibold text-green-800 bg-green-100 fade-pop">
+          {toast}
+        </div>
+      )}
+
       <Stats
-        items={[
-          ["Paid", rupees(sum(paid))],
-          ["Pending", rupees(sum(due))],
-        ]}
-      />
-      <Table
-        title="Hostel and mess dues"
-        rows={due}
-        cols="student head amount due status"
-        actions={(r) =>
-          role === "Student"
-            ? [["Pay (demo)", () => setPay(r)]]
-            : staff(role)
-              ? [
-                  [
-                    "Send reminder",
-                    () => {
-                      notify(
-                        "Student",
-                        `${r.head} of ₹${r.amount} due on ${r.due}`,
-                        "fees",
-                        r.student,
-                      );
-                      alert("Demo reminder added to student notifications.");
-                    },
-                  ],
-                ]
-              : []
+        items={
+          isStaff
+            ? [
+                ["Total collected", rupees(sum(paid))],
+                ["Total pending", rupees(sum(due))],
+                ["Students fully paid", fullyPaidCount],
+                ["Students with dues", withDuesCount],
+              ]
+            : [
+                ["Paid", rupees(sum(paid))],
+                ["Pending", rupees(sum(due))],
+                ["Receipts available", paid.length],
+                ["Due items", due.length],
+              ]
         }
       />
-      <Table
-        title="Payment history"
-        rows={paid}
-        cols="student head amount status"
-        actions={(r) => [["Receipt", () => setReceipt(r)]]}
-      />
-      {pay && (
-        <Modal title="Simulated payment" close={() => setPay(null)}>
-          <p className="mb-3">
-            {pay.head}: {rupees(Number(pay.amount))}. This is a demonstration.
-          </p>
+
+      <div className="flex flex-wrap gap-2">
+        {isStaff && (
           <button
-            className="btn"
-            onClick={() => {
-              update("fees", pay.id, { status: "Paid" });
-              setPay(null);
-            }}
+            className={`tab-pill ${tab === "students" ? "is-active" : ""}`}
+            onClick={() => setTab("students")}
           >
-            Simulate payment
+            <Users size={15} />
+            Student Fee Status ({studentRows.length})
           </button>
+        )}
+        <button
+          className={`tab-pill ${tab === "dues" ? "is-active" : ""}`}
+          onClick={() => setTab("dues")}
+        >
+          <Receipt size={15} />
+          Hostel & Mess Dues ({due.length})
+        </button>
+        <button
+          className={`tab-pill ${tab === "history" ? "is-active" : ""}`}
+          onClick={() => setTab("history")}
+        >
+          <History size={15} />
+          Previous Payment Records ({paid.length})
+        </button>
+      </div>
+
+      {isStaff && tab === "students" && (
+        <section className="card space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-lg">Every student — paid & due overview</h2>
+              <p className="text-xs">
+                Hostel fee, mess fee, extra dues, and previous payment records
+                for each resident.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <input
+                className="inp !w-52"
+                placeholder="Search student, roll, room…"
+                value={studentQuery}
+                onChange={(e) => setStudentQuery(e.target.value)}
+              />
+              <select
+                className="inp !w-36"
+                value={studentStatusFilter}
+                onChange={(e) => setStudentStatusFilter(e.target.value)}
+              >
+                <option value="">All statuses</option>
+                <option value="Due">Due</option>
+                <option value="Partial">Partial</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="overflow-x-auto">
+            <table className="w-full text-left whitespace-nowrap">
+              <thead>
+                <tr className="border-b border-slate-300">
+                  <th className="p-2">Student</th>
+                  <th className="p-2">Roll</th>
+                  <th className="p-2">Branch</th>
+                  <th className="p-2">Room</th>
+                  <th className="p-2">Hostel Fee</th>
+                  <th className="p-2">Mess Fee</th>
+                  <th className="p-2">Paid Total</th>
+                  <th className="p-2">Due Total</th>
+                  <th className="p-2">Status</th>
+                  <th className="p-2">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filteredStudents.map((s) => (
+                  <tr key={s.id} className="border-b border-slate-100">
+                    <td className="p-2 font-semibold">{s.name}</td>
+                    <td className="p-2 font-mono text-xs">{s.roll}</td>
+                    <td className="p-2">
+                      <span className="pill-branch">{s.branch || "CSE"}</span>
+                    </td>
+                    <td className="p-2">{s.room}</td>
+                    <td className="p-2">
+                      <span
+                        className={
+                          "rounded px-2 py-0.5 text-xs font-semibold " +
+                          badgeClass(s.hostelStatus)
+                        }
+                      >
+                        {s.hostelStatus}
+                      </span>
+                    </td>
+                    <td className="p-2">
+                      <span
+                        className={
+                          "rounded px-2 py-0.5 text-xs font-semibold " +
+                          badgeClass(s.messStatus)
+                        }
+                      >
+                        {s.messStatus}
+                      </span>
+                    </td>
+                    <td className="p-2 font-semibold text-green-700">
+                      {rupees(s.totalPaid)}
+                    </td>
+                    <td className="p-2 font-semibold text-red-700">
+                      {rupees(s.totalDue)}
+                    </td>
+                    <td className="p-2">
+                      <span
+                        className={
+                          "rounded px-2 py-0.5 text-xs font-semibold " +
+                          badgeClass(s.overallStatus)
+                        }
+                      >
+                        {s.overallStatus}
+                      </span>
+                    </td>
+                    <td className="p-2 space-x-1.5">
+                      <button
+                        className="btn2"
+                        onClick={() => {
+                          setHistoryStudentFilter(s.name);
+                          setTab("history");
+                        }}
+                      >
+                        <History size={13} />
+                        History ({s.paidCount})
+                      </button>
+                      {s.totalDue > 0 && (
+                        <button
+                          className="btn2"
+                          onClick={() => {
+                            notify(
+                              "Student",
+                              `Reminder: You have ${rupees(s.totalDue)} in pending hostel/mess dues.`,
+                              "fees",
+                              s.name,
+                            );
+                            setToast(`Reminder sent to ${s.name}.`);
+                            setTimeout(() => setToast(""), 3500);
+                          }}
+                        >
+                          <Send size={13} />
+                          Remind
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            {!filteredStudents.length && (
+              <p className="p-3 text-slate-500">No students match.</p>
+            )}
+          </div>
+        </section>
+      )}
+
+      {tab === "dues" && (
+        <Table
+          title="Hostel and mess dues"
+          rows={due.map((r) => ({
+            ...r,
+            roll: getStudent(r.student).roll || "—",
+            room: getStudent(r.student).room || "—",
+            amountDisplay: rupees(Number(r.amount)),
+          }))}
+          cols="student roll room head amount due status"
+          actions={(r) =>
+            role === "Student"
+              ? [["Pay (demo)", () => setPay(r)]]
+              : isStaff
+                ? [
+                    ["Mark Paid (demo)", () => markPaid(r, "UPI · Desk Demo")],
+                    [
+                      "Send reminder",
+                      () => {
+                        notify(
+                          "Student",
+                          `${r.head} of ₹${r.amount} due on ${r.due}`,
+                          "fees",
+                          r.student,
+                        );
+                        setToast(`Demo reminder sent to ${r.student}.`);
+                        setTimeout(() => setToast(""), 3500);
+                      },
+                    ],
+                  ]
+                : []
+          }
+        />
+      )}
+
+      {tab === "history" && (
+        <section className="space-y-3">
+          <div className="card !py-3 !px-4 flex flex-wrap items-center gap-3">
+            <b className="text-sm">Filter history:</b>
+            {isStaff && (
+              <select
+                className="inp !w-52"
+                value={historyStudentFilter}
+                onChange={(e) => setHistoryStudentFilter(e.target.value)}
+              >
+                <option value="">All students</option>
+                {db.students.map((s) => (
+                  <option key={s.id} value={s.name}>
+                    {s.name} ({s.roll})
+                  </option>
+                ))}
+              </select>
+            )}
+            <select
+              className="inp !w-52"
+              value={historyHeadFilter}
+              onChange={(e) => setHistoryHeadFilter(e.target.value)}
+            >
+              <option value="">All fee types</option>
+              {feeHeads.map((h) => (
+                <option key={h} value={h}>
+                  {h}
+                </option>
+              ))}
+            </select>
+            {(historyStudentFilter || historyHeadFilter) && (
+              <button
+                className="btn2"
+                onClick={() => {
+                  setHistoryStudentFilter("");
+                  setHistoryHeadFilter("");
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
+          <Table
+            title={`Previous payment records (${filteredHistory.length})`}
+            rows={filteredHistory.map((r) => {
+              const meta = buildReceiptMeta(r, getStudent(r.student));
+              return {
+                ...r,
+                receiptNo: meta.receiptNo,
+                txId: meta.txId,
+                paidOn: r.paidOn || r.due || "—",
+                method: meta.method,
+              };
+            })}
+            cols="receiptNo student head amount paidOn method status"
+            actions={(r) => [
+              ["View Receipt", () => setReceipt(r)],
+              [
+                "PDF",
+                () => downloadGPayReceiptPDF(r, getStudent(r.student)),
+              ],
+            ]}
+          />
+        </section>
+      )}
+
+      {pay && (
+        <Modal title="Simulated UPI payment" close={() => setPay(null)}>
+          <div className="space-y-4">
+            <div className="rounded-xl p-4 bg-slate-50 border border-slate-200 text-slate-800">
+              <p className="text-xs !text-slate-500">Paying to {HOSTEL}</p>
+              <div className="text-2xl font-bold mt-1">
+                {rupees(Number(pay.amount))}
+              </div>
+              <p className="text-sm !text-slate-600">{pay.head}</p>
+            </div>
+            <p className="text-xs">
+              This is a demonstration. No real money moves. A GPay-style dummy
+              PDF receipt will be generated right after confirmation.
+            </p>
+            <button
+              className="btn w-full !py-3"
+              onClick={() => markPaid(pay, "UPI · GPay (Demo)")}
+            >
+              Confirm simulated payment
+            </button>
+          </div>
         </Modal>
       )}
+
       {receipt && (
-        <Modal title="Demo receipt" close={() => setReceipt(null)}>
-          <p>
-            Receipt DEMO-{receipt.id}
-            <br />
-            {receipt.student}
-            <br />
-            {receipt.head}: {rupees(Number(receipt.amount))}
-            <br />
-            <b>Not proof of payment.</b>
-          </p>
+        <ReceiptModal
+          receipt={receipt}
+          studentInfo={getStudent(receipt.student)}
+          close={() => setReceipt(null)}
+        />
+      )}
+
+      {newFeeOpen && (
+        <Modal title="Create new fee option" close={() => setNewFeeOpen(false)}>
+          <form className="space-y-3" onSubmit={submitNewFee}>
+            <label className="block font-semibold">
+              Fee name / head
+              <input
+                required
+                className="inp"
+                placeholder="e.g. Winter Maintenance Fee"
+                value={feeForm.head}
+                onChange={(e) =>
+                  setFeeForm({ ...feeForm, head: e.target.value })
+                }
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block font-semibold">
+                Amount (₹)
+                <input
+                  required
+                  min="1"
+                  step="any"
+                  type="number"
+                  className="inp"
+                  placeholder="1500"
+                  value={feeForm.amount}
+                  onChange={(e) =>
+                    setFeeForm({ ...feeForm, amount: e.target.value })
+                  }
+                />
+              </label>
+              <label className="block font-semibold">
+                Due date
+                <input
+                  required
+                  type="date"
+                  className="inp"
+                  value={feeForm.due}
+                  onChange={(e) =>
+                    setFeeForm({ ...feeForm, due: e.target.value })
+                  }
+                />
+              </label>
+            </div>
+            <label className="block font-semibold">
+              Assign to
+              <select
+                className="inp"
+                value={feeForm.scope}
+                onChange={(e) =>
+                  setFeeForm({ ...feeForm, scope: e.target.value, target: "" })
+                }
+              >
+                <option value="all">All active students</option>
+                <option value="block">Specific block</option>
+                <option value="room">Specific room</option>
+                <option value="student">Single student</option>
+              </select>
+            </label>
+
+            {feeForm.scope === "block" && (
+              <label className="block font-semibold">
+                Select block
+                <select
+                  required
+                  className="inp"
+                  value={feeForm.target}
+                  onChange={(e) =>
+                    setFeeForm({ ...feeForm, target: e.target.value })
+                  }
+                >
+                  <option value="">Choose block…</option>
+                  {blocks.map((b) => (
+                    <option key={b} value={b}>
+                      Block {b}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {feeForm.scope === "room" && (
+              <label className="block font-semibold">
+                Select room
+                <select
+                  required
+                  className="inp"
+                  value={feeForm.target}
+                  onChange={(e) =>
+                    setFeeForm({ ...feeForm, target: e.target.value })
+                  }
+                >
+                  <option value="">Choose room…</option>
+                  {db.rooms.map((rm) => (
+                    <option key={rm.id} value={rm.room}>
+                      {rm.room} Room (Block {rm.block})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {feeForm.scope === "student" && (
+              <label className="block font-semibold">
+                Select student
+                <select
+                  required
+                  className="inp"
+                  value={feeForm.target}
+                  onChange={(e) =>
+                    setFeeForm({ ...feeForm, target: e.target.value })
+                  }
+                >
+                  <option value="">Choose student…</option>
+                  {db.students
+                    .filter((s) => s.status !== "Inactive")
+                    .map((s) => (
+                      <option key={s.id} value={s.name}>
+                        {s.name} ({s.roll} · Room {s.room})
+                      </option>
+                    ))}
+                </select>
+              </label>
+            )}
+
+            <label className="block font-semibold">
+              Note (optional)
+              <input
+                className="inp"
+                placeholder="Reason or description"
+                value={feeForm.note}
+                onChange={(e) =>
+                  setFeeForm({ ...feeForm, note: e.target.value })
+                }
+              />
+            </label>
+            <button className="btn w-full !py-2.5">
+              Create & assign fee
+            </button>
+          </form>
         </Modal>
       )}
     </>
@@ -866,13 +1878,19 @@ function Students({ db, role, insert, update, refresh }) {
       <Table
         title="All students"
         rows={db.students}
-        cols="name roll mobile room status"
+        cols="name roll branch mobile room status"
         add={
           <AddButton
             label="Add student"
             fields={[
               ["name", "Name"],
               ["roll", "Roll number"],
+              [
+                "branch",
+                "Branch",
+                "select",
+                ["CSE", "ECE", "IT", "ME", "EE", "CE", "AI&DS"],
+              ],
               ["mobile", "Mobile"],
               ["password", "Temporary password", "password"],
             ]}
@@ -902,21 +1920,24 @@ function Students({ db, role, insert, update, refresh }) {
               update("students", edit.id, {
                 name: edit.name.trim(),
                 mobile: edit.mobile,
+                branch: edit.branch || "CSE",
               });
               setEdit(null);
             }}
           >
-            {[["name", "Name"], ["mobile", "Mobile"]].map(([k, l]) => (
-              <label key={k} className="block font-semibold">
-                {l}
-                <input
-                  required
-                  className="inp"
-                  value={edit[k]}
-                  onChange={(e) => setEdit({ ...edit, [k]: e.target.value })}
-                />
-              </label>
-            ))}
+            {[["name", "Name"], ["mobile", "Mobile"], ["branch", "Branch"]].map(
+              ([k, l]) => (
+                <label key={k} className="block font-semibold">
+                  {l}
+                  <input
+                    required
+                    className="inp"
+                    value={edit[k] || ""}
+                    onChange={(e) => setEdit({ ...edit, [k]: e.target.value })}
+                  />
+                </label>
+              ),
+            )}
             <button className="btn w-full">Save</button>
           </form>
         </Modal>
@@ -953,7 +1974,7 @@ const Contacts = ({ db }) => (
 
 const FAQ = [
   [
-    /leave|night|application|room change/,
+    /leave|application|room change/,
     "Open Applications, choose New application, and fill in the dates and reason. Track the status on the same page.",
   ],
   [

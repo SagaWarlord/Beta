@@ -350,13 +350,19 @@ export function Gate({ role, db, user, refresh, today, insert, update }) {
         <Table
           title="Residents"
           rows={db.students}
-          cols="name roll mobile room presence status"
+          cols="name roll branch mobile room presence status"
           add={
             <AddButton
               label="Add student"
               fields={[
                 ["name", "Name"],
                 ["roll", "Roll number"],
+                [
+                  "branch",
+                  "Branch",
+                  "select",
+                  ["CSE", "ECE", "IT", "ME", "EE", "CE", "AI&DS"],
+                ],
                 ["mobile", "Mobile"],
                 ["password", "Temporary password", "password"],
               ]}
