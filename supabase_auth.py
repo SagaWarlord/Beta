@@ -181,7 +181,112 @@ def _verify_self_contained(password: str, stored_hash: str) -> bool | None:
         return _verify_werkzeug_pbkdf2(password, h)
     if h.startswith(("$2a$", "$2b$", "$2y$")):
         return _verify_bcrypt(password, h)
+    # 2-part "<salt>:<hex_hash>" or "<salt>$<hex_hash>" (very common for single-column admin tables)
+    for sep in (":", "$"):
+        if sep in h and h.count(sep) == 1:
+            part_a, part_b = h.split(sep, 1)
+            if part_a and part_b:
+                # Try both orders: salt+hash and hash+salt
+                if _is_hex(part_b) and len(part_b) in (64, 128):
+                    if _verify_salted_hex(password, part_b, part_a):
+                        return True
+                if _is_hex(part_a) and len(part_a) in (64, 128):
+                    if _verify_salted_hex(password, part_a, part_b):
+                        return True
+    # 3-part "sha256$<salt>$<hex>" or "sha256:<salt>:<hex>"
+    for sep in ("$", ":"):
+        if h.lower().startswith(f"sha256{sep}") and h.count(sep) == 2:
+            _, salt, expected = h.split(sep, 2)
+            if _is_hex(expected) and len(expected) == 64:
+                for combo in (salt + password, password + salt, f"{salt}:{password}", f"{password}:{salt}"):
+                    cand = hashlib.sha256(combo.encode("utf-8")).hexdigest()
+                    if hmac.compare_digest(cand.lower(), expected.lower()):
+                        return True
+                return False
+    # Django pbkdf2_sha256$<iters>$<salt>$<b64_hash>
+    if h.startswith("pbkdf2_sha256$"):
+        try:
+            import base64
+
+            _, iters_s, salt, b64_hash = h.split("$", 3)
+            expected_bytes = base64.b64decode(b64_hash)
+            dk = hashlib.pbkdf2_hmac(
+                "sha256",
+                password.encode("utf-8"),
+                salt.encode("utf-8"),
+                int(iters_s),
+                dklen=len(expected_bytes),
+            )
+            return hmac.compare_digest(dk, expected_bytes)
+        except Exception:
+            return False
     return None
+
+
+def _is_hex(value: str) -> bool:
+    return bool(value) and all(c in "0123456789abcdefABCDEF" for c in value)
+
+
+def _verify_salted_hex(password: str, stored_hex: str, stored_salt: str) -> bool:
+    """Verify hex hash with separate salt (scrypt / pbkdf2 / sha256)."""
+    try:
+        expected_bytes = bytes.fromhex(stored_hex)
+    except ValueError:
+        return False
+
+    dklen = len(expected_bytes)
+    salt_candidates = [stored_salt.encode("utf-8")]
+    try:
+        raw_s = bytes.fromhex(stored_salt)
+        if raw_s and raw_s != salt_candidates[0]:
+            salt_candidates.append(raw_s)
+    except ValueError:
+        pass
+
+    # 1. scrypt (N=16384 and N=32768, dynamic dklen)
+    for salt_bytes in salt_candidates:
+        for n in (16384, 32768):
+            try:
+                dk = hashlib.scrypt(
+                    password.encode("utf-8"),
+                    salt=salt_bytes,
+                    n=n,
+                    r=8,
+                    p=1,
+                    dklen=dklen,
+                    maxmem=max(64 * 1024 * 1024, 128 * n * 8 * 2),
+                )
+                if hmac.compare_digest(dk, expected_bytes):
+                    return True
+            except Exception:
+                pass
+
+    # 2. pbkdf2_hmac sha256
+    for salt_bytes in salt_candidates:
+        for iters in (100000, 260000, 600000, 10000, 1000):
+            dk = hashlib.pbkdf2_hmac(
+                "sha256",
+                password.encode("utf-8"),
+                salt_bytes,
+                iters,
+                dklen=dklen,
+            )
+            if hmac.compare_digest(dk, expected_bytes):
+                return True
+
+    # 3. SHA-256 salted legacy digests (64 hex chars = 32 bytes)
+    if dklen == 32:
+        for combo in (
+            stored_salt + password,
+            password + stored_salt,
+            f"{stored_salt}:{password}",
+            f"{password}:{stored_salt}",
+        ):
+            cand = hashlib.sha256(combo.encode("utf-8")).digest()
+            if hmac.compare_digest(cand, expected_bytes):
+                return True
+
+    return False
 
 
 def verify_student_password(password: str, stored_hash: str, stored_salt: str) -> bool:
@@ -191,7 +296,6 @@ def verify_student_password(password: str, stored_hash: str, stored_salt: str) -
     if not h:
         return False
 
-    # Self-contained formats (e.g. Werkzeug or bcrypt)
     sc_res = _verify_self_contained(password, h)
     if sc_res is not None:
         return sc_res
@@ -199,61 +303,7 @@ def verify_student_password(password: str, stored_hash: str, stored_salt: str) -
     if not s:
         return False
 
-    # Hex digest checks with dynamic dklen matching stored_hash length
-    try:
-        expected_bytes = bytes.fromhex(h)
-    except ValueError:
-        expected_bytes = None
-
-    if expected_bytes is not None:
-        dklen = len(expected_bytes)
-        salt_candidates = [s.encode("utf-8")]
-        try:
-            raw_s = bytes.fromhex(s)
-            if raw_s and raw_s != salt_candidates[0]:
-                salt_candidates.append(raw_s)
-        except ValueError:
-            pass
-
-        # 1. scrypt (matches project default N=16384 and Werkzeug default N=32768, dynamic dklen)
-        for salt_bytes in salt_candidates:
-            for n in (16384, 32768):
-                try:
-                    dk = hashlib.scrypt(
-                        password.encode("utf-8"),
-                        salt=salt_bytes,
-                        n=n,
-                        r=8,
-                        p=1,
-                        dklen=dklen,
-                        maxmem=max(64 * 1024 * 1024, 128 * n * 8 * 2),
-                    )
-                    if hmac.compare_digest(dk, expected_bytes):
-                        return True
-                except Exception:
-                    pass
-
-        # 2. pbkdf2_hmac sha256 (common Python salted hashes)
-        for salt_bytes in salt_candidates:
-            for iters in (100000, 260000, 600000, 10000, 1000):
-                dk = hashlib.pbkdf2_hmac(
-                    "sha256",
-                    password.encode("utf-8"),
-                    salt_bytes,
-                    iters,
-                    dklen=dklen,
-                )
-                if hmac.compare_digest(dk, expected_bytes):
-                    return True
-
-        # 3. SHA-256 salted legacy digests (64 hex chars = 32 bytes)
-        if dklen == 32:
-            for combo in (s + password, password + s, f"{s}:{password}", f"{password}:{s}"):
-                cand = hashlib.sha256(combo.encode("utf-8")).digest()
-                if hmac.compare_digest(cand, expected_bytes):
-                    return True
-
-    return False
+    return _verify_salted_hex(password, h, s)
 
 
 def verify_admin_password(password: str, stored_hash: str) -> bool:

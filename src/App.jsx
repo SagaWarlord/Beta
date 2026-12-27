@@ -49,11 +49,9 @@ const gateRoles = ["Security Guard"];
 const choices = {
   Student: "CS101",
   Warden: "admin",
-  Administrator: "masteradmin",
   "Hostel Worker": "worker",
   "Mess Staff": "staff",
   "Security Guard": "guard",
-  "Event Coordinator": "coordinator",
 };
 const entry = location.pathname !== "/";
 function Login({ done }) {
