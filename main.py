@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import supabase_db
 import supabase_auth
+import assistant_ai
 
 BASE_DIR = Path(__file__).resolve().parent
 DIST_DIR = BASE_DIR / "dist"
@@ -498,6 +499,41 @@ def api(op: str, b: dict, request: Request, response: Response):
                     for x in out_db.get("rooms", []):
                         x["total"] = sum(s.get("room") == x.get("room") for s in out_db["students"])
             return dict(user=u, profile=profile, db=out_db, today=today)
+        if op == "assistant_status":
+            return assistant_ai.get_status()
+        if op == "assistant_ask":
+            question = str(b.get("question", "")).strip()
+            history = b.get("history") if isinstance(b.get("history"), list) else []
+            require(question, "Please enter a question.")
+            out_db = visible(d, u)
+            if profile.get("source") == "supabase":
+                if r == "Student":
+                    out_db = apply_supabase_student_profile(out_db, d, profile)
+                elif staff:
+                    try:
+                        admin_scope = None if profile.get("is_master") else profile.get("db_id")
+                        supa_students = supabase_auth.list_students_for_admin(admin_scope)
+                        out_db["students"] = supabase_students_to_rows(supa_students, d["students"])
+                    except Exception:
+                        pass
+            try:
+                return assistant_ai.answer_question(question, history, out_db, u, profile)
+            except ValueError as exc:
+                raise HTTPException(400, str(exc))
+        if op == "assistant_upload_rules":
+            require(staff, "Only Wardens can upload the official rules PDF.")
+            pdf_b64 = str(b.get("pdfBase64", "")).strip()
+            filename = str(b.get("filename", "mmmut_hostel_rules.pdf")).strip()
+            require(pdf_b64, "No PDF file received.")
+            if "," in pdf_b64 and pdf_b64.startswith("data:"):
+                pdf_b64 = pdf_b64.split(",", 1)[1]
+            try:
+                pdf_bytes = base64.b64decode(pdf_b64, validate=True)
+                return assistant_ai.save_rules_pdf(pdf_bytes, filename)
+            except ValueError as exc:
+                raise HTTPException(400, str(exc))
+            except Exception:
+                raise HTTPException(400, "Invalid PDF upload.")
         if op == "supabase_status":
             require(staff)
             status = supabase_db.check_connection()

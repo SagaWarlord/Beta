@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "./Gate";
 import { COLLEGE, HOSTEL } from "./data";
 import { Link } from "react-router-dom";
@@ -2388,87 +2388,255 @@ const Contacts = ({ db }) => (
   />
 );
 
-const FAQ = [
-  [
-    /leave|application|room change/,
-    "Open Applications, choose New application, and fill in the dates and reason. Track the status on the same page.",
-  ],
-  [
-    /mess|food|meal|menu/,
-    "Mess Management shows the menu and timings. Students can rate food there.",
-  ],
-  [
-    /rule|curfew/,
-    "I don’t have official hostel rules. Please confirm with your warden or the hostel office.",
-  ],
-  [
-    /contact|warden|emergency|phone/,
-    "The Contacts page lists wardens, the hostel office, security and emergency contacts (demo numbers).",
-  ],
-  [
-    /new|join|first/,
-    "Welcome. Check your room, read the noticeboard, and save the emergency contacts.",
-  ],
-  [
-    /fee|pay/,
-    "Fees & Payments shows dues and receipts. Payments here are simulated.",
-  ],
-  [
-    /complain|repair|fan|water/,
-    "Submit it under Complaints with a category and priority.",
-  ],
-];
-function Assistant() {
+function formatChatText(text) {
+  const parts = String(text || "").split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, i) =>
+    part.startsWith("**") && part.endsWith("**") ? (
+      <strong key={i} className="font-semibold">
+        {part.slice(2, -2)}
+      </strong>
+    ) : (
+      <span key={i}>{part}</span>
+    ),
+  );
+}
+
+function Assistant({ role, user }) {
+  const isStaff = staff(role);
+  const welcome = isStaff
+    ? `Hi ${user}! Ask me about hostel occupancy, pending complaints, leave applications, fee dues, today's mess menu, or MMMUT hostel rules.`
+    : `Hi ${user.split(" ")[0]}! I'm connected to your live MMMUT hostel data. Ask about today's dinner, pending dues, your warden, complaint status, notices, or hostel rules.`;
   const [log, setLog] = useState([
-      ["bot", "Hello. I am a simulated assistant with preset answers."],
-    ]),
-    [text, setText] = useState("");
-  const ask = (q) => {
-    if (!q.trim()) return;
-    setLog((l) => [
-      ...l,
-      ["you", q],
-      [
-        "bot",
-        FAQ.find((f) => f[0].test(q.toLowerCase()))?.[1] ||
-          "I don’t have a preset answer for that. Try asking about applications, mess, rules, contacts or joining.",
-      ],
-    ]);
+    { role: "bot", text: welcome, sources: ["Live Campus Data"] },
+  ]);
+  const [text, setText] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState(null);
+  const [uploadMsg, setUploadMsg] = useState("");
+  const endRef = useRef(null);
+
+  const loadStatus = () =>
+    api("assistant_status").then(setStatus).catch(() => {});
+
+  useEffect(() => {
+    loadStatus();
+  }, []);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [log, busy]);
+
+  const ask = async (q) => {
+    const clean = (q || "").trim();
+    if (!clean || busy) return;
+    const historyPayload = log.slice(-6).map((m) => ({
+      role: m.role,
+      text: m.text,
+    }));
+    setLog((l) => [...l, { role: "you", text: clean }]);
     setText("");
+    setBusy(true);
+    try {
+      const res = await api("assistant_ask", {
+        question: clean,
+        history: historyPayload,
+      });
+      setLog((l) => [
+        ...l,
+        {
+          role: "bot",
+          text: res.reply,
+          sources: res.sources || [],
+          mode: res.mode,
+        },
+      ]);
+    } catch (e) {
+      setLog((l) => [
+        ...l,
+        {
+          role: "bot",
+          text: `Sorry, I couldn't fetch that right now: ${e.message}`,
+          sources: [],
+        },
+      ]);
+    } finally {
+      setBusy(false);
+    }
   };
+
+  const handleRulesUpload = (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.name.toLowerCase().endsWith(".pdf")) {
+      setUploadMsg("Please upload a PDF file.");
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      setUploadMsg("PDF must be smaller than 10 MB.");
+      return;
+    }
+    setUploadMsg("Indexing rules PDF…");
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await api("assistant_upload_rules", {
+          pdfBase64: String(reader.result || ""),
+          filename: file.name,
+        });
+        setUploadMsg(
+          `Indexed ${res.source_name} (${res.pages} pages, ${res.chunks} chunks).`,
+        );
+        loadStatus();
+      } catch (err) {
+        setUploadMsg(`Upload failed: ${err.message}`);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const prompts = isStaff
+    ? [
+        "How many complaints are open?",
+        "Pending leave applications",
+        "Total fees due",
+        "Today's mess menu",
+        "How many students are OUT?",
+        "Hostel rules & timings",
+      ]
+    : [
+        "What is today's dinner?",
+        "Do I have any pending dues?",
+        "Who is my warden?",
+        "Status of my fan complaint",
+        "Any recent notices?",
+        "Hostel rules & timings",
+      ];
+
   return (
-    <section className="card max-w-2xl">
-      <p className="text-amber-700 font-semibold">
-        Simulated AI: no official policy advice.
-      </p>
-      <div aria-live="polite" className="h-80 overflow-auto space-y-2 my-3">
-        {log.map(([w, m], i) => (
-          <p
-            key={i}
+    <section className="card max-w-3xl space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span
             className={
-              "w-fit max-w-[85%] rounded-lg p-2 " +
-              (w === "you" ? "ml-auto bg-blue-700 text-white" : "bg-slate-100")
+              "rounded-full px-2.5 py-1 " +
+              (status?.mode === "gemini"
+                ? "bg-green-100 text-green-800"
+                : "pill-soft")
             }
           >
-            {m}
-          </p>
-        ))}
+            {status?.mode === "gemini"
+              ? `Gemini AI · ${status.model}`
+              : "Live Campus Data Mode"}
+          </span>
+          <span
+            className={
+              "rounded-full px-2.5 py-1 " +
+              (status?.rules_loaded
+                ? "pill-branch"
+                : "bg-amber-100 text-amber-800")
+            }
+          >
+            {status?.rules_loaded
+              ? `Rules PDF: ${status.rules_pages}p (${status.rules_chunks} chunks)`
+              : "No Rules PDF uploaded"}
+          </span>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          {isStaff && (
+            <label className="btn2 !py-1.5 !px-3 !text-xs cursor-pointer">
+              <Upload size={14} />
+              Upload Rules PDF
+              <input
+                type="file"
+                accept="application/pdf,.pdf"
+                className="sr-only"
+                onChange={handleRulesUpload}
+              />
+            </label>
+          )}
+          <button
+            type="button"
+            className="btn2 !py-1.5 !px-3 !text-xs"
+            onClick={() =>
+              setLog([
+                { role: "bot", text: welcome, sources: ["Live Campus Data"] },
+              ])
+            }
+          >
+            Clear chat
+          </button>
+        </div>
       </div>
-      <div className="flex flex-wrap gap-2 mb-2">
-        {[
-          "How do I apply for leave?",
-          "Mess timings",
-          "Hostel rules",
-          "Emergency contact",
-          "I am new here",
-        ].map((s) => (
-          <button key={s} className="btn2" onClick={() => ask(s)}>
+
+      {uploadMsg && (
+        <div className="text-xs font-semibold rounded-xl px-3 py-2 bg-slate-100 fade-pop">
+          {uploadMsg}
+        </div>
+      )}
+
+      <div
+        aria-live="polite"
+        className="h-96 overflow-auto space-y-3 pr-1 py-1"
+      >
+        {log.map((m, i) => (
+          <div
+            key={i}
+            className={
+              "flex flex-col " +
+              (m.role === "you" ? "items-end" : "items-start")
+            }
+          >
+            <div
+              className={
+                "w-fit max-w-[88%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed whitespace-pre-wrap row-enter " +
+                (m.role === "you" ? "chat-msg-user" : "chat-msg-bot")
+              }
+            >
+              {formatChatText(m.text)}
+            </div>
+            {m.role === "bot" && m.sources?.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mt-1 ml-1">
+                {m.sources.map((src, j) => (
+                  <span
+                    key={j}
+                    className="text-[10px] font-semibold px-2 py-0.5 rounded-full opacity-75 border border-slate-200"
+                  >
+                    {src}
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+        ))}
+        {busy && (
+          <div className="flex items-start">
+            <div className="chat-msg-bot rounded-2xl px-4 py-3 flex items-center gap-1.5">
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+              <span className="typing-dot" />
+            </div>
+          </div>
+        )}
+        <div ref={endRef} />
+      </div>
+
+      <div className="flex flex-wrap gap-2">
+        {prompts.map((s) => (
+          <button
+            key={s}
+            type="button"
+            disabled={busy}
+            className="btn2 !py-1.5 !px-3 !text-xs"
+            onClick={() => ask(s)}
+          >
             {s}
           </button>
         ))}
       </div>
+
       <form
-        className="flex gap-2"
+        className="flex gap-2 pt-1"
         onSubmit={(e) => {
           e.preventDefault();
           ask(text);
@@ -2477,11 +2645,15 @@ function Assistant() {
         <input
           className="inp"
           aria-label="Message"
+          disabled={busy}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="Ask a question"
+          placeholder="Ask about menu, dues, warden, complaints, notices, or hostel rules…"
         />
-        <button className="btn">Send</button>
+        <button className="btn" disabled={busy || !text.trim()}>
+          <Send size={15} />
+          Send
+        </button>
       </form>
     </section>
   );
