@@ -343,6 +343,7 @@ def _admin_row_to_profile(row: dict[str, Any]) -> dict[str, Any]:
         "uid": str(row["username"]).strip(),
         "username": str(row["username"]).strip(),
         "name": row["name"],
+        "hostel_name": row["name"],
         "role": "Administrator" if is_master else "Warden",
         "is_master": is_master,
         "managed_students": int(row.get("managed_students") or 0),
@@ -484,3 +485,35 @@ def get_profile_by_identity(uid: str, role: str) -> dict[str, Any] | None:
                 return _student_row_to_profile(row) if row else None
 
     return None
+
+
+def list_students_for_admin(admin_id: int | None = None) -> list[dict[str, Any]]:
+    """Fetch students from public.students (scoped to admin_id for a warden, or all if None)."""
+    with supabase_db.get_connection() as conn:
+        with conn.cursor() as cur:
+            if admin_id is not None:
+                cur.execute(
+                    """
+                    SELECT s.id, s.admin_id, s.roll_no, s.name, s.mobile_no, s.room_no,
+                           s.state, s.last_scan_at,
+                           a.name AS warden_name, a.username AS warden_username
+                    FROM public.students s
+                    LEFT JOIN public.admins a ON a.id = s.admin_id
+                    WHERE s.admin_id = %s
+                    ORDER BY COALESCE(s.room_no, 'ZZZ') ASC, s.name ASC, s.id ASC
+                    """,
+                    (admin_id,),
+                )
+            else:
+                cur.execute(
+                    """
+                    SELECT s.id, s.admin_id, s.roll_no, s.name, s.mobile_no, s.room_no,
+                           s.state, s.last_scan_at,
+                           a.name AS warden_name, a.username AS warden_username
+                    FROM public.students s
+                    LEFT JOIN public.admins a ON a.id = s.admin_id
+                    ORDER BY s.admin_id ASC, COALESCE(s.room_no, 'ZZZ') ASC, s.name ASC, s.id ASC
+                    """
+                )
+            cols = [d.name for d in cur.description]
+            return [_student_row_to_profile(dict(zip(cols, r))) for r in cur.fetchall()]

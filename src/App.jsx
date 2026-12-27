@@ -347,11 +347,13 @@ export default function App() {
                         <div className="relative z-10">
                           <small>MMMUT / {role.toUpperCase()}</small>
                           <h1>
-                            Hello,{" "}
-                            {user.startsWith("Dr.")
-                              ? user.split(" ").slice(0, 2).join(" ")
-                              : user.split(" ")[0]}
-                            .
+                            {role === "Warden" || role === "Administrator"
+                              ? profile.hostel_name || profile.name || user
+                              : `Hello, ${
+                                  user.startsWith("Dr.")
+                                    ? user.split(" ").slice(0, 2).join(" ")
+                                    : user.split(" ")[0]
+                                }.`}
                           </h1>
                           <p>
                             {new Date(today + "T12:00").toLocaleDateString(

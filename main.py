@@ -303,10 +303,37 @@ def build_sqlite_profile(d: dict, u: dict) -> dict:
         "uid": u["uid"],
         "username": u["uid"],
         "name": u["name"],
+        "hostel_name": "Tagore Bhawan" if r in ("Warden", "Administrator") else u["name"],
         "role": r,
         "is_master": r == "Administrator",
         "managed_students": len(d["students"]) if r in ("Warden", "Administrator") else None,
     }
+
+
+def supabase_students_to_rows(db_profiles: list[dict], local_students: list[dict]) -> list[dict]:
+    """Map Supabase public.students profiles into the portal student row shape."""
+    local_by_roll = {
+        str(s.get("roll", "")).strip().lower(): s for s in local_students if s.get("roll")
+    }
+    rows_out = []
+    for p in db_profiles:
+        roll = p.get("roll_no") or str(p.get("db_id", ""))
+        room_no = p.get("room_no") or "-"
+        local_match = local_by_roll.get(roll.lower(), {})
+        rows_out.append({
+            "id": p["db_id"],
+            "name": p["name"],
+            "roll": roll,
+            "room": room_no,
+            "mobile": p.get("mobile_no") or "-",
+            "branch": local_match.get("branch") or "-",
+            "presence": p.get("state") or "IN",
+            "status": "Allocated" if room_no and room_no != "-" else "Unallocated",
+            "last_scan_at": p.get("last_scan_at"),
+            "admin_id": p.get("admin_id"),
+            "hostel_name": p.get("hostel_name") or "-",
+        })
+    return rows_out
 
 
 def apply_supabase_student_profile(out: dict, d: dict, profile: dict) -> dict:
@@ -458,8 +485,18 @@ def api(op: str, b: dict, request: Request, response: Response):
 
         if op == "state":
             out_db = visible(d, u)
-            if profile.get("source") == "supabase" and r == "Student":
-                out_db = apply_supabase_student_profile(out_db, d, profile)
+            if profile.get("source") == "supabase":
+                if r == "Student":
+                    out_db = apply_supabase_student_profile(out_db, d, profile)
+                elif staff:
+                    try:
+                        admin_scope = None if profile.get("is_master") else profile.get("db_id")
+                        supa_students = supabase_auth.list_students_for_admin(admin_scope)
+                    except Exception as exc:
+                        raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
+                    out_db["students"] = supabase_students_to_rows(supa_students, d["students"])
+                    for x in out_db.get("rooms", []):
+                        x["total"] = sum(s.get("room") == x.get("room") for s in out_db["students"])
             return dict(user=u, profile=profile, db=out_db, today=today)
         if op == "supabase_status":
             require(staff)
@@ -475,12 +512,42 @@ def api(op: str, b: dict, request: Request, response: Response):
             scope = str(b.get("scope", "all")).strip()
             target = str(b.get("target", "")).strip()
             note = str(b.get("note", "")).strip()
+            payment_mode = str(b.get("paymentMode", "")).strip().lower()
+            account_no = str(b.get("accountNo", "")).strip()
+            ifsc = str(b.get("ifsc", "")).strip().upper()
+            qr_data = str(b.get("qrData", "")).strip()
+            qr_name = str(b.get("qrName", "")).strip()
             require(head and amount and due, "Fill in fee name, amount, and due date")
             try:
                 require(float(amount) > 0, "Amount must be positive")
             except ValueError:
                 raise HTTPException(400, "Invalid amount")
-            active_students = [s for s in d["students"] if s.get("status") != "Inactive"]
+            if qr_data:
+                require(
+                    qr_data.startswith("data:image/") and len(qr_data) <= 2_500_000,
+                    "Upload a valid UPI QR image (under 1.8 MB)",
+                )
+            if payment_mode == "bank":
+                require(account_no and ifsc, "Enter both Account Number and IFSC code")
+            elif payment_mode == "upi":
+                require(bool(qr_data), "Upload a UPI QR code image")
+            elif payment_mode == "both":
+                require(
+                    (account_no and ifsc) or bool(qr_data),
+                    "Provide Account Number + IFSC or upload a UPI QR code",
+                )
+
+            if profile.get("source") == "supabase":
+                try:
+                    admin_scope = None if profile.get("is_master") else profile.get("db_id")
+                    supa_students = supabase_auth.list_students_for_admin(admin_scope)
+                    source_students = supabase_students_to_rows(supa_students, d["students"])
+                except Exception as exc:
+                    raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
+            else:
+                source_students = d["students"]
+
+            active_students = [s for s in source_students if s.get("status") != "Inactive"]
             if scope == "student":
                 recipients = [s for s in active_students if s["name"] == target]
             elif scope == "room":
@@ -505,6 +572,15 @@ def api(op: str, b: dict, request: Request, response: Response):
                 }
                 if note:
                     entry["note"] = note
+                if payment_mode:
+                    entry["paymentMode"] = payment_mode
+                if account_no:
+                    entry["accountNo"] = account_no
+                if ifsc:
+                    entry["ifsc"] = ifsc
+                if qr_data:
+                    entry["qrData"] = qr_data
+                    entry["qrName"] = qr_name or "upi-qr.png"
                 d["fees"].insert(0, entry)
                 d["notifications"].insert(0, {
                     "id": next_note_id,

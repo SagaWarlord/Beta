@@ -6,16 +6,21 @@ import { AddButton, Bars, Modal, Stats, Table } from "./ui";
 import { buildReceiptMeta, downloadGPayReceiptPDF } from "./receipt";
 import {
   BedDouble,
+  Building2,
   CheckCircle2,
   ChevronDown,
   Download,
   History,
+  Megaphone,
   Phone,
   Plus,
+  QrCode,
   Receipt,
   Search,
   Send,
   ShieldCheck,
+  Trash2,
+  Upload,
   Users,
 } from "lucide-react";
 
@@ -1037,14 +1042,21 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
   const [studentStatusFilter, setStudentStatusFilter] = useState("");
   const [historyStudentFilter, setHistoryStudentFilter] = useState("");
   const [historyHeadFilter, setHistoryHeadFilter] = useState("");
-  const [feeForm, setFeeForm] = useState({
+  const emptyFeeForm = {
     head: "",
     amount: "",
     due: today,
     scope: "all",
     target: "",
     note: "",
-  });
+    paymentMode: "bank",
+    accountNo: "",
+    ifsc: "",
+    qrData: "",
+    qrName: "",
+  };
+  const [feeForm, setFeeForm] = useState(emptyFeeForm);
+  const [feeErr, setFeeErr] = useState("");
 
   const rows = mine(db.fees, role, user);
   const paid = rows.filter((r) => r.status === "Paid");
@@ -1147,19 +1159,48 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
     });
   };
 
+  const handleQrUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      setFeeErr("Please upload a valid image file (PNG, JPG, WEBP).");
+      return;
+    }
+    if (file.size > 1_800_000) {
+      setFeeErr("QR image must be smaller than 1.8 MB.");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFeeErr("");
+      setFeeForm((prev) => ({
+        ...prev,
+        qrData: String(reader.result || ""),
+        qrName: file.name,
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
   const submitNewFee = async (e) => {
     e.preventDefault();
+    setFeeErr("");
+    if (
+      feeForm.paymentMode === "bank" &&
+      (!feeForm.accountNo.trim() || !feeForm.ifsc.trim())
+    ) {
+      setFeeErr("Enter both Account Number and IFSC code.");
+      return;
+    }
+    if (feeForm.paymentMode === "upi" && !feeForm.qrData) {
+      setFeeErr("Please upload a UPI QR code image.");
+      return;
+    }
     try {
       const res = await api("create_fee", feeForm);
       setNewFeeOpen(false);
-      setFeeForm({
-        head: "",
-        amount: "",
-        due: today,
-        scope: "all",
-        target: "",
-        note: "",
-      });
+      setFeeForm(emptyFeeForm);
+      setFeeErr("");
       setToast(
         `Created "${res.head}" and assigned to ${res.created} student(s).`,
       );
@@ -1167,7 +1208,7 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
       refresh();
       setTab("dues");
     } catch (err) {
-      alert(err.message);
+      setFeeErr(err.message);
     }
   };
 
@@ -1482,7 +1523,7 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
       )}
 
       {pay && (
-        <Modal title="Simulated UPI payment" close={() => setPay(null)}>
+        <Modal title="Simulated payment" close={() => setPay(null)}>
           <div className="space-y-4">
             <div className="rounded-xl p-4 bg-slate-50 border border-slate-200 text-slate-800">
               <p className="text-xs !text-slate-500">Paying to {HOSTEL}</p>
@@ -1491,13 +1532,47 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
               </div>
               <p className="text-sm !text-slate-600">{pay.head}</p>
             </div>
+            {(pay.accountNo || pay.ifsc) && (
+              <div className="rounded-xl p-3.5 bg-blue-50/70 border border-blue-200 text-xs text-slate-800 space-y-1">
+                <b className="text-blue-900 flex items-center gap-1.5">
+                  <Building2 size={14} /> Bank Transfer Details
+                </b>
+                {pay.accountNo && (
+                  <div>
+                    Account No: <span className="font-mono font-bold">{pay.accountNo}</span>
+                  </div>
+                )}
+                {pay.ifsc && (
+                  <div>
+                    IFSC Code: <span className="font-mono font-bold">{pay.ifsc}</span>
+                  </div>
+                )}
+              </div>
+            )}
+            {pay.qrData && (
+              <div className="rounded-xl p-3.5 bg-slate-50 border border-slate-200 text-center space-y-2">
+                <b className="text-xs text-slate-700 flex items-center justify-center gap-1.5">
+                  <QrCode size={14} /> Scan UPI QR to Pay
+                </b>
+                <img
+                  src={pay.qrData}
+                  alt="UPI QR code"
+                  className="mx-auto max-h-48 rounded-lg border border-slate-200 bg-white p-1"
+                />
+              </div>
+            )}
             <p className="text-xs">
               This is a demonstration. No real money moves. A GPay-style dummy
               PDF receipt will be generated right after confirmation.
             </p>
             <button
               className="btn w-full !py-3"
-              onClick={() => markPaid(pay, "UPI · GPay (Demo)")}
+              onClick={() =>
+                markPaid(
+                  pay,
+                  pay.paymentMode === "bank" ? "Bank Transfer (Demo)" : "UPI · GPay (Demo)",
+                )
+              }
             >
               Confirm simulated payment
             </button>
@@ -1636,6 +1711,113 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
               </label>
             )}
 
+            <div className="space-y-2.5 pt-1">
+              <div className="text-xs font-semibold uppercase tracking-wide opacity-75">
+                Payment details (choose one)
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeeErr("");
+                    setFeeForm({ ...feeForm, paymentMode: "bank" });
+                  }}
+                  className={`tab-pill justify-center !py-2 !text-xs ${
+                    feeForm.paymentMode === "bank" ? "is-active" : ""
+                  }`}
+                >
+                  <Building2 size={14} />
+                  Account & IFSC
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFeeErr("");
+                    setFeeForm({ ...feeForm, paymentMode: "upi" });
+                  }}
+                  className={`tab-pill justify-center !py-2 !text-xs ${
+                    feeForm.paymentMode === "upi" ? "is-active" : ""
+                  }`}
+                >
+                  <QrCode size={14} />
+                  UPI QR Upload
+                </button>
+              </div>
+
+              {feeForm.paymentMode === "bank" ? (
+                <div className="space-y-2.5 rounded-xl border border-slate-200 p-3">
+                  <label className="block font-semibold">
+                    Account number
+                    <input
+                      required
+                      className="inp font-mono"
+                      placeholder="e.g. 12345678901234"
+                      value={feeForm.accountNo}
+                      onChange={(e) =>
+                        setFeeForm({ ...feeForm, accountNo: e.target.value })
+                      }
+                    />
+                  </label>
+                  <label className="block font-semibold">
+                    IFSC code
+                    <input
+                      required
+                      className="inp font-mono uppercase"
+                      placeholder="e.g. SBIN0001234"
+                      value={feeForm.ifsc}
+                      onChange={(e) =>
+                        setFeeForm({
+                          ...feeForm,
+                          ifsc: e.target.value.toUpperCase(),
+                        })
+                      }
+                    />
+                  </label>
+                </div>
+              ) : (
+                <div className="rounded-xl border border-dashed border-slate-300 p-3.5 text-center space-y-2.5">
+                  {feeForm.qrData ? (
+                    <>
+                      <img
+                        src={feeForm.qrData}
+                        alt="Uploaded UPI QR preview"
+                        className="mx-auto max-h-40 rounded-lg border border-slate-200 bg-white p-1"
+                      />
+                      <div className="text-xs opacity-80 truncate">
+                        {feeForm.qrName}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn2 !py-1.5 !text-xs"
+                        onClick={() =>
+                          setFeeForm({ ...feeForm, qrData: "", qrName: "" })
+                        }
+                      >
+                        <Trash2 size={13} />
+                        Remove QR
+                      </button>
+                    </>
+                  ) : (
+                    <label className="block cursor-pointer py-2 space-y-1.5">
+                      <Upload className="mx-auto opacity-70" size={22} />
+                      <div className="text-xs font-semibold">
+                        Click to upload UPI QR code image
+                      </div>
+                      <div className="text-[11px] opacity-65">
+                        PNG, JPG, or WEBP (max 1.8 MB)
+                      </div>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={handleQrUpload}
+                      />
+                    </label>
+                  )}
+                </div>
+              )}
+            </div>
+
             <label className="block font-semibold">
               Note (optional)
               <input
@@ -1647,9 +1829,26 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
                 }
               />
             </label>
-            <button className="btn w-full !py-2.5">
-              Create & assign fee
-            </button>
+            {feeErr && (
+              <p role="alert" className="text-xs font-semibold text-red-700">
+                {feeErr}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <button className="btn flex-1 !py-2.5">
+                Create & assign fee
+              </button>
+              <button
+                type="button"
+                className="btn2"
+                onClick={() => {
+                  setNewFeeOpen(false);
+                  setFeeErr("");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         </Modal>
       )}
@@ -1672,38 +1871,78 @@ function Complaints({ db, role, user, insert, update, notify }) {
     );
   };
   const actions = (c) => {
-    if (staff(role) && c.status === "Open")
-      return [
-        [
-          "Assign Ramesh Kumar",
-          () =>
-            set(
-              c,
-              { worker: "Ramesh Kumar", status: "Assigned" },
-              "Hostel Worker",
-              "assigned to you",
-            ),
-        ],
-      ];
+    if (staff(role)) {
+      if (c.status === "Open")
+        return [
+          [
+            "Assign",
+            () =>
+              set(
+                c,
+                {
+                  worker:
+                    c.worker && c.worker !== "-" ? c.worker : "Ramesh Kumar",
+                  status: "Assigned",
+                },
+                "Hostel Worker",
+                "assigned to you",
+              ),
+          ],
+        ];
+      if (c.status === "Assigned")
+        return [
+          [
+            "In progress",
+            () =>
+              set(c, { status: "In progress" }, "Student", "work in progress"),
+          ],
+        ];
+      if (c.status === "In progress")
+        return [
+          [
+            "Resolved",
+            () =>
+              set(c, { status: "Resolved" }, "Student", "marked as resolved"),
+          ],
+        ];
+      if (c.status === "Resolved")
+        return [
+          [
+            "Close",
+            () => set(c, { status: "Closed" }, "Student", "closed"),
+          ],
+          [
+            "Reopen",
+            () => set(c, { status: "Open", worker: "-" }, "Warden", "reopened"),
+          ],
+        ];
+      if (c.status === "Closed")
+        return [
+          [
+            "Reopen",
+            () => set(c, { status: "Open", worker: "-" }, "Warden", "reopened"),
+          ],
+        ];
+    }
     if (role === "Hostel Worker" && c.status === "Assigned")
       return [
         [
-          "Start work",
+          "In progress",
           () => set(c, { status: "In progress" }, "Student", "work started"),
         ],
       ];
     if (role === "Hostel Worker" && c.status === "In progress")
       return [
         [
-          "Mark resolved",
+          "Resolved",
           () =>
             set(c, { status: "Resolved" }, "Warden", "resolved, please verify"),
         ],
       ];
-    if ((staff(role) || role === "Student") && c.status === "Resolved")
+    if (role === "Student" && c.status === "Resolved")
       return [
         [
-          "Verify and close",
+          "Close",
           () => set(c, { status: "Closed" }, "Student", "closed"),
         ],
         [
@@ -1714,57 +1953,108 @@ function Complaints({ db, role, user, insert, update, notify }) {
     return [];
   };
   return (
-    <Table
-      title="Complaint tracker"
-      rows={rows}
-      cols="student category title priority worker photo status"
-      actions={actions}
-      add={
-        role === "Student" && (
-          <AddButton
-            label="Submit complaint"
-            fields={[
-              [
-                "category",
-                "Category",
-                "select",
+    <>
+      {staff(role) && (
+        <div className="card !py-3 !px-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
+          <span className="opacity-70 mr-1">Workflow:</span>
+          {["Open", "Assigned", "In progress", "Resolved", "Closed / Reopen"].map(
+            (step, idx, arr) => (
+              <span key={step} className="inline-flex items-center gap-2">
+                <span className="pill-soft">{step}</span>
+                {idx < arr.length - 1 && <span className="opacity-50">→</span>}
+              </span>
+            ),
+          )}
+        </div>
+      )}
+      <Table
+        title="Complaint tracker"
+        rows={rows}
+        cols="student category title priority worker photo status"
+        actions={actions}
+        add={
+          role === "Student" && (
+            <AddButton
+              label="Submit complaint"
+              fields={[
                 [
-                  "Electrical",
-                  "Plumbing",
-                  "Carpentry",
-                  "Cleaning",
-                  "Internet",
-                  "Mess",
-                  "Other",
+                  "category",
+                  "Category",
+                  "select",
+                  [
+                    "Electrical",
+                    "Plumbing",
+                    "Carpentry",
+                    "Cleaning",
+                    "Internet",
+                    "Mess",
+                    "Other",
+                  ],
                 ],
-              ],
-              ["title", "Describe the problem"],
-              ["priority", "Priority", "select", ["Low", "Medium", "High"]],
-              [
-                "photo",
-                "Photo (optional; only the file name is saved)",
-                "file",
-              ],
-            ]}
-            onSave={(v) => {
-              insert("complaints", {
-                photo: "-",
-                ...v,
-                student: user,
-                worker: "-",
-                status: "Open",
-              });
-              notify("Warden", `New complaint: ${v.title}`, "complaints");
-            }}
-          />
-        )
-      }
-    />
+                ["title", "Describe the problem"],
+                ["priority", "Priority", "select", ["Low", "Medium", "High"]],
+                [
+                  "photo",
+                  "Photo (optional; only the file name is saved)",
+                  "file",
+                ],
+              ]}
+              onSave={(v) => {
+                insert("complaints", {
+                  photo: "-",
+                  ...v,
+                  student: user,
+                  worker: "-",
+                  status: "Open",
+                });
+                notify("Warden", `New complaint: ${v.title}`, "complaints");
+              }}
+            />
+          )
+        }
+      />
+    </>
   );
 }
 
-function Notices({ db, role, user, insert, update, notify }) {
+function Notices({ db, role, user, today, insert, update, notify }) {
   const manage = staff(role) || role === "Event Coordinator";
+  const [noticeOpen, setNoticeOpen] = useState(false);
+  const [noticeErr, setNoticeErr] = useState("");
+  const [noticeToast, setNoticeToast] = useState("");
+  const emptyNotice = {
+    title: "",
+    type: "Announcement",
+    date: today,
+    audience: "All",
+    details: "",
+  };
+  const [noticeForm, setNoticeForm] = useState(emptyNotice);
+
+  const submitNotice = (e) => {
+    e.preventDefault();
+    if (!noticeForm.title.trim() || !noticeForm.date || !noticeForm.details.trim()) {
+      setNoticeErr("Fill in title, date, and details.");
+      return;
+    }
+    insert("notices", {
+      title: noticeForm.title.trim(),
+      type: noticeForm.type,
+      date: noticeForm.date,
+      details: noticeForm.details.trim(),
+    });
+    notify(
+      noticeForm.audience || "All",
+      `New notice: ${noticeForm.title.trim()}`,
+      "notices",
+    );
+    setNoticeToast(`Posted notice "${noticeForm.title.trim()}".`);
+    setTimeout(() => setNoticeToast(""), 4500);
+    setNoticeForm(emptyNotice);
+    setNoticeErr("");
+    setNoticeOpen(false);
+  };
+
   const join = (e, kind, col) => {
     insert("signups", { event: e.id, user, kind });
   };
@@ -1773,33 +2063,126 @@ function Notices({ db, role, user, insert, update, notify }) {
     signups.some((s) => s.event === e.id && s.user === user && s.kind === k);
   return (
     <>
+      {noticeToast && (
+        <div className="card !py-3 !px-4 font-semibold text-green-800 bg-green-100 fade-pop">
+          {noticeToast}
+        </div>
+      )}
       <Table
         title="Noticeboard, festivals and competitions"
         rows={db.notices}
         cols="title type date details"
         add={
           manage && (
-            <AddButton
-              label="Post notice"
-              fields={[
-                ["title", "Title"],
-                [
-                  "type",
-                  "Type",
-                  "select",
-                  ["Announcement", "Event", "Competition", "Festival"],
-                ],
-                ["date", "Date", "date"],
-                ["details", "Details"],
-              ]}
-              onSave={(v) => {
-                insert("notices", v);
-                notify("All", "New notice: " + v.title, "notices");
-              }}
-            />
+            <button className="btn" onClick={() => setNoticeOpen(true)}>
+              <Megaphone size={16} />
+              Post notice
+            </button>
           )
         }
       />
+      {noticeOpen && (
+        <Modal
+          title="Post new notice"
+          close={() => {
+            setNoticeOpen(false);
+            setNoticeErr("");
+          }}
+        >
+          <form className="space-y-3" onSubmit={submitNotice}>
+            <label className="block font-semibold">
+              Notice title
+              <input
+                required
+                className="inp"
+                placeholder="e.g. Hostel gate timing update"
+                value={noticeForm.title}
+                onChange={(e) =>
+                  setNoticeForm({ ...noticeForm, title: e.target.value })
+                }
+              />
+            </label>
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block font-semibold">
+                Type
+                <select
+                  className="inp"
+                  value={noticeForm.type}
+                  onChange={(e) =>
+                    setNoticeForm({ ...noticeForm, type: e.target.value })
+                  }
+                >
+                  {["Announcement", "Event", "Competition", "Festival"].map(
+                    (t) => (
+                      <option key={t}>{t}</option>
+                    ),
+                  )}
+                </select>
+              </label>
+              <label className="block font-semibold">
+                Date
+                <input
+                  required
+                  type="date"
+                  className="inp"
+                  value={noticeForm.date}
+                  onChange={(e) =>
+                    setNoticeForm({ ...noticeForm, date: e.target.value })
+                  }
+                />
+              </label>
+            </div>
+            <label className="block font-semibold">
+              Audience
+              <select
+                className="inp"
+                value={noticeForm.audience}
+                onChange={(e) =>
+                  setNoticeForm({ ...noticeForm, audience: e.target.value })
+                }
+              >
+                <option value="All">All residents & staff</option>
+                <option value="Student">Students only</option>
+                <option value="Warden">Wardens only</option>
+              </select>
+            </label>
+            <label className="block font-semibold">
+              Details
+              <textarea
+                required
+                rows={4}
+                className="inp"
+                placeholder="Write full notice details here…"
+                value={noticeForm.details}
+                onChange={(e) =>
+                  setNoticeForm({ ...noticeForm, details: e.target.value })
+                }
+              />
+            </label>
+            {noticeErr && (
+              <p role="alert" className="text-xs font-semibold text-red-700">
+                {noticeErr}
+              </p>
+            )}
+            <div className="flex gap-2">
+              <button className="btn flex-1 !py-2.5">
+                <Megaphone size={16} />
+                Post notice
+              </button>
+              <button
+                type="button"
+                className="btn2"
+                onClick={() => {
+                  setNoticeOpen(false);
+                  setNoticeErr("");
+                }}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Modal>
+      )}
       <Table
         title="Events and volunteers"
         rows={db.events}
@@ -1871,9 +2254,10 @@ function Notices({ db, role, user, insert, update, notify }) {
   );
 }
 
-function Students({ db, role, insert, update, refresh }) {
+function Students({ db, profile = {}, role, insert, update, refresh }) {
   const [edit, setEdit] = useState(null),
     [admins, setAdmins] = useState([]);
+  const isSupa = profile.source === "supabase";
   const loadAdmins = () =>
     role === "Administrator" &&
     api("gate").then((x) => setAdmins(x.admins)).catch((e) => alert(e.message));
@@ -1884,10 +2268,33 @@ function Students({ db, role, insert, update, refresh }) {
     api(op, body).then(done).catch((e) => alert(e.message));
   return (
     <>
+      <div className="flex flex-wrap items-center gap-2 text-xs">
+        <span
+          className={
+            "rounded-full px-2.5 py-1 font-semibold " +
+            (isSupa
+              ? "bg-green-100 text-green-800"
+              : "bg-amber-100 text-amber-800")
+          }
+        >
+          {isSupa ? "Live from Supabase database" : "Local SQLite"}
+        </span>
+        {isSupa && (
+          <span className="opacity-75">
+            {profile.is_master
+              ? "Showing all students across hostels"
+              : `Showing students under ${profile.hostel_name || profile.name}`}
+          </span>
+        )}
+      </div>
       <Table
-        title="All students"
+        title={`All students (${db.students.length})`}
         rows={db.students}
-        cols="name roll branch mobile room status"
+        cols={
+          isSupa && profile.is_master
+            ? "name roll hostel_name mobile room presence status"
+            : "name roll mobile room presence status"
+        }
         add={
           <AddButton
             label="Add student"
