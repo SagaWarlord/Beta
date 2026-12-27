@@ -357,12 +357,17 @@ def api(op: str, b: dict, request: Request, response: Response):
         if op == "login":
             login_id = str(b.get("id", "")).strip()
             password = str(b.get("password", ""))
+            selected_role = str(b.get("role", "")).strip()
             require(login_id and password, "Enter your login ID and password")
+
+            # Reject unsupported account types explicitly
+            if selected_role and selected_role not in ("Student", "Warden", "Administrator"):
+                raise HTTPException(403, "Login not created")
 
             # 1. Authenticate against Supabase (public.admins / public.students) when configured
             if supabase_auth.is_enabled():
                 try:
-                    profile = supabase_auth.authenticate(login_id, password)
+                    profile = supabase_auth.authenticate(login_id, password, selected_role or None)
                 except Exception as exc:
                     raise HTTPException(503, f"Database login error: {type(exc).__name__}")
                 if profile:
@@ -393,6 +398,10 @@ def api(op: str, b: dict, request: Request, response: Response):
                 "delete from auth where token=? or expires<?", (token, time.time())
             )
             a = one("select * from accounts where uid=? and active=1", login_id)
+            if selected_role == "Student":
+                require(a and a["role"] == "Student", "Incorrect ID or password")
+            elif selected_role in ("Warden", "Administrator"):
+                require(a and a["role"] in ("Warden", "Administrator"), "Incorrect ID or password")
             require(
                 a and secrets.compare_digest(a["pw"], digest(password, a["salt"])),
                 "Incorrect ID or password",

@@ -67,11 +67,7 @@ function Login({ done }) {
           <strong>
             <Building2 /> Hostel Connect
           </strong>
-          <h1>
-            MMMUT
-            <br />
-            Residences
-          </h1>
+          <h1>MMMUT</h1>
           <p>{COLLEGE}</p>
         </div>
         <form
@@ -80,7 +76,8 @@ function Login({ done }) {
             e.preventDefault();
             set("");
             try {
-              await api("login", Object.fromEntries(new FormData(e.target)));
+              const form = Object.fromEntries(new FormData(e.target));
+              await api("login", { ...form, role });
               done();
             } catch (e) {
               set(e.message);
@@ -92,7 +89,7 @@ function Login({ done }) {
             <p>Sign in with your database login ID and password.</p>
           </div>
           <label>
-            Account type (hint)
+            Account type
             <select
               className="inp"
               value={role}

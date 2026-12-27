@@ -374,61 +374,70 @@ def _fetchone_dict(cur) -> dict[str, Any] | None:
     return dict(zip(cols, row))
 
 
-def authenticate(login_id: str, password: str) -> dict[str, Any] | None:
-    """Authenticate a Warden/Admin (public.admins) or Student (public.students)."""
+def authenticate(login_id: str, password: str, account_type: str | None = None) -> dict[str, Any] | None:
+    """Authenticate strictly against public.admins (Warden) or public.students (Student)."""
     uid = (login_id or "").strip()
     if not uid or not password:
         return None
 
+    role_filter = (account_type or "").strip()
+    check_admin = role_filter in ("", "Warden", "Administrator")
+    check_student = role_filter in ("", "Student")
+
     with supabase_db.get_connection() as conn:
         with conn.cursor() as cur:
-            # 1. Check public.admins by username (trimmed, case-insensitive)
-            cur.execute(
-                """
-                SELECT a.id, a.username, a.name, a.password_hash, a.is_master,
-                       (SELECT COUNT(*) FROM public.students s WHERE s.admin_id = a.id) AS managed_students
-                FROM public.admins a
-                WHERE LOWER(TRIM(a.username)) = LOWER(%s)
-                LIMIT 1
-                """,
-                (uid,),
-            )
-            admin_row = _fetchone_dict(cur)
-            if admin_row:
-                if verify_admin_password(password, admin_row.get("password_hash") or ""):
-                    return _admin_row_to_profile(admin_row)
-                print(
-                    f"[auth] admin password mismatch; hash_format={describe_hash_format(admin_row.get('password_hash') or '')}"
+            # 1. Check public.admins by username (only when Warden/Admin or unspecified)
+            if check_admin:
+                cur.execute(
+                    """
+                    SELECT a.id, a.username, a.name, a.password_hash, a.is_master,
+                           (SELECT COUNT(*) FROM public.students s WHERE s.admin_id = a.id) AS managed_students
+                    FROM public.admins a
+                    WHERE LOWER(TRIM(a.username)) = LOWER(%s)
+                    LIMIT 1
+                    """,
+                    (uid,),
                 )
-                return None
+                admin_row = _fetchone_dict(cur)
+                if admin_row:
+                    if verify_admin_password(password, admin_row.get("password_hash") or ""):
+                        return _admin_row_to_profile(admin_row)
+                    print(
+                        f"[auth] admin password mismatch; hash_format={describe_hash_format(admin_row.get('password_hash') or '')}"
+                    )
+                    return None
+                if role_filter in ("Warden", "Administrator"):
+                    print("[auth] no matching admin user found for Warden login")
+                    return None
 
-            # 2. Check public.students by roll_no (trimmed, case-insensitive)
-            cur.execute(
-                """
-                SELECT s.id, s.admin_id, s.roll_no, s.name, s.mobile_no, s.room_no,
-                       s.password_hash, s.password_salt, s.state, s.last_scan_at,
-                       a.name AS warden_name, a.username AS warden_username
-                FROM public.students s
-                LEFT JOIN public.admins a ON a.id = s.admin_id
-                WHERE LOWER(TRIM(COALESCE(s.roll_no, ''))) = LOWER(%s)
-                LIMIT 1
-                """,
-                (uid,),
-            )
-            student_row = _fetchone_dict(cur)
-            if student_row:
-                if verify_student_password(
-                    password,
-                    student_row.get("password_hash") or "",
-                    student_row.get("password_salt") or "",
-                ):
-                    return _student_row_to_profile(student_row)
-                print(
-                    f"[auth] student password mismatch; hash_format={describe_hash_format(student_row.get('password_hash') or '', student_row.get('password_salt') or '')}"
+            # 2. Check public.students by roll_no (only when Student or unspecified)
+            if check_student:
+                cur.execute(
+                    """
+                    SELECT s.id, s.admin_id, s.roll_no, s.name, s.mobile_no, s.room_no,
+                           s.password_hash, s.password_salt, s.state, s.last_scan_at,
+                           a.name AS warden_name, a.username AS warden_username
+                    FROM public.students s
+                    LEFT JOIN public.admins a ON a.id = s.admin_id
+                    WHERE LOWER(TRIM(COALESCE(s.roll_no, ''))) = LOWER(%s)
+                    LIMIT 1
+                    """,
+                    (uid,),
                 )
-                return None
+                student_row = _fetchone_dict(cur)
+                if student_row:
+                    if verify_student_password(
+                        password,
+                        student_row.get("password_hash") or "",
+                        student_row.get("password_salt") or "",
+                    ):
+                        return _student_row_to_profile(student_row)
+                    print(
+                        f"[auth] student password mismatch; hash_format={describe_hash_format(student_row.get('password_hash') or '', student_row.get('password_salt') or '')}"
+                    )
+                    return None
 
-    print("[auth] no matching admin or student user found")
+    print("[auth] no matching user found for selected account type")
     return None
 
 
