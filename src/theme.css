@@ -491,3 +491,417 @@ aside a:hover {
     transition: none !important;
   }
 }
+
+/* ===== Photo-Matched Clean Pastel Light Theme (Dark Theme Untouched) ===== */
+:root[data-theme="light"] {
+  --bg: #f9fafb;
+  --panel: #ffffff;
+  --soft: #f4f6fa;
+  --text: #151d48;
+  --muted: #737791;
+  --line: #edf1f7;
+  --violet: #5d5fef;
+  --cyan: #0095ff;
+  --pink: #fa5a7d;
+  --green: #16a34a;
+  --amber: #f59e0b;
+  --glow: 14%;
+  color-scheme: light;
+}
+
+:root[data-theme="light"] body {
+  background: #f9fafb;
+  color: #151d48;
+}
+
+:root[data-theme="light"] body::before {
+  background:
+    radial-gradient(circle at 92% 10%, rgba(167, 243, 208, 0.22), transparent 34%),
+    radial-gradient(circle at 12% 85%, rgba(224, 231, 255, 0.28), transparent 38%),
+    radial-gradient(circle at 52% 0%, rgba(243, 232, 255, 0.22), transparent 32%);
+}
+
+/* Crisp White Header & Sidebar with Indigo Active Pill */
+:root[data-theme="light"] header.fixed {
+  background: #ffffff;
+  border-bottom: 1px solid #edf1f7;
+  box-shadow: 0 4px 20px -12px rgba(21, 29, 72, 0.08);
+  color: #151d48;
+}
+
+:root[data-theme="light"] header .inp {
+  background: #f9fafb;
+  border-color: #e5e9f2;
+  color: #151d48;
+}
+
+:root[data-theme="light"] header .inp::placeholder {
+  color: #737791;
+}
+
+:root[data-theme="light"] header .absolute svg {
+  color: #5d5fef;
+}
+
+:root[data-theme="light"] header button {
+  color: #425166;
+}
+
+:root[data-theme="light"] header button:hover {
+  color: #5d5fef;
+}
+
+:root[data-theme="light"] aside.fixed {
+  background: #ffffff;
+  border-right: 1px solid #edf1f7;
+}
+
+:root[data-theme="light"] aside a {
+  color: #737791;
+  border-radius: 14px;
+  margin: 5px 12px;
+  padding: 12px 14px !important;
+  font-weight: 550 !important;
+}
+
+:root[data-theme="light"] aside a:hover {
+  background: #f4f5ff !important;
+  color: #5d5fef;
+}
+
+:root[data-theme="light"] aside a.bg-blue-700 {
+  background: #5d5fef;
+  color: #ffffff;
+  box-shadow: 0 12px 24px -8px rgba(93, 95, 239, 0.58);
+}
+
+/* Clean White Cards with Soft Shadow */
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .loginbox {
+  background: #ffffff;
+  border: 1px solid #eef2f7;
+  border-radius: 20px;
+  box-shadow: 0 10px 34px -18px rgba(21, 29, 72, 0.09);
+}
+
+:root[data-theme="light"] .dash .card {
+  border-top: 1px solid #eef2f7;
+}
+
+:root[data-theme="light"] .dash .card:nth-child(3n+2),
+:root[data-theme="light"] .dash .card:nth-child(3n) {
+  border-top-color: #eef2f7;
+}
+
+/* Hero & Intro matching the Indigo Card in the Reference Image */
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .intro {
+  background:
+    url("./campus.svg") right bottom / auto 100% no-repeat,
+    linear-gradient(125deg, #5d5fef 0%, #6366f1 55%, #4f9cf9 100%);
+  box-shadow: 0 22px 48px -20px rgba(93, 95, 239, 0.5);
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .hero small {
+  color: #e0e7ff;
+}
+
+:root[data-theme="light"] .hero p,
+:root[data-theme="light"] .intro p {
+  color: #eef2ff;
+}
+
+:root[data-theme="light"] .hero .btn {
+  background: #ffffff;
+  color: #5d5fef;
+  box-shadow: 0 10px 24px -10px rgba(21, 29, 72, 0.25);
+}
+
+/* Signature 4 Pastel Stat Cards from the Screenshot (Pink, Peach, Mint, Lavender) */
+:root[data-theme="light"] .workspace .card.border-t-4 {
+  border: none !important;
+  border-radius: 18px;
+  background: #ffe2e5;
+  box-shadow: 0 8px 22px -16px rgba(250, 90, 125, 0.35);
+  --c: #fa5a7d;
+}
+
+:root[data-theme="light"] .workspace .card.border-t-4:nth-child(4n+2) {
+  background: #fff4de;
+  box-shadow: 0 8px 22px -16px rgba(255, 148, 122, 0.35);
+  --c: #ff947a;
+}
+
+:root[data-theme="light"] .workspace .card.border-t-4:nth-child(4n+3) {
+  background: #dcfce7;
+  box-shadow: 0 8px 22px -16px rgba(60, 216, 86, 0.35);
+  --c: #22c55e;
+}
+
+:root[data-theme="light"] .workspace .card.border-t-4:nth-child(4n) {
+  background: #f3e8ff;
+  box-shadow: 0 8px 22px -16px rgba(191, 131, 255, 0.35);
+  --c: #a855f7;
+}
+
+:root[data-theme="light"] .workspace .card.border-t-4 .text-2xl {
+  color: #151d48;
+  font-weight: 700;
+}
+
+:root[data-theme="light"] .workspace .card.border-t-4 .text-slate-600 {
+  color: #425166;
+  font-weight: 550;
+}
+
+:root[data-theme="light"] .stat-card:hover {
+  box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+/* Buttons, Inputs, Tables, Bars, Pills */
+:root[data-theme="light"] .btn {
+  background: #5d5fef;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -10px rgba(93, 95, 239, 0.65);
+}
+
+:root[data-theme="light"] .btn:hover:not(:disabled) {
+  background: #4e50e4;
+  box-shadow: 0 12px 26px -8px rgba(93, 95, 239, 0.72);
+}
+
+:root[data-theme="light"] .btn2 {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #151d48;
+}
+
+:root[data-theme="light"] .btn2:hover {
+  background: #f4f5ff;
+  border-color: #c7d2fe;
+  color: #5d5fef;
+}
+
+:root[data-theme="light"] .inp {
+  background: #f9fafb;
+  border-color: #e2e8f0;
+  color: #151d48;
+}
+
+:root[data-theme="light"] .inp:focus {
+  outline: 2px solid #5d5fef;
+  background: #ffffff;
+}
+
+:root[data-theme="light"] .card th {
+  background: #f8fafc;
+  color: #737791;
+  border-bottom: 1px solid #edf1f7;
+}
+
+:root[data-theme="light"] .card tbody tr:hover {
+  background: #f8f9ff;
+}
+
+:root[data-theme="light"] .card .bg-blue-700 {
+  background: linear-gradient(90deg, #0095ff, #00e096);
+  box-shadow: none;
+}
+
+:root[data-theme="light"] .bg-slate-100 {
+  background: #f1f5f9;
+}
+
+:root[data-theme="light"] .bg-green-100 {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+:root[data-theme="light"] .bg-red-100 {
+  background: #ffe2e5;
+  color: #be123c;
+}
+
+:root[data-theme="light"] .bg-amber-100,
+:root[data-theme="light"] .bg-amber-50 {
+  background: #fff4de;
+  color: #b45309;
+}
+
+:root[data-theme="light"] .tab-pill {
+  background: #ffffff;
+  border-color: #e5e9f2;
+  color: #737791;
+}
+
+:root[data-theme="light"] .tab-pill:hover {
+  border-color: #c7d2fe;
+  color: #5d5fef;
+}
+
+:root[data-theme="light"] .tab-pill.is-active {
+  background: #5d5fef;
+  color: #ffffff;
+  box-shadow: 0 10px 22px -10px rgba(93, 95, 239, 0.65);
+}
+
+:root[data-theme="light"] .room-accordion {
+  background: #ffffff;
+  border-color: #edf1f7;
+}
+
+:root[data-theme="light"] .room-accordion:hover {
+  border-color: #c7d2fe;
+  box-shadow: 0 10px 26px -14px rgba(93, 95, 239, 0.25);
+}
+
+:root[data-theme="light"] .room-accordion-head:hover {
+  background: #f8f9ff;
+}
+
+:root[data-theme="light"] .room-badge {
+  background: #eef2ff;
+  color: #5d5fef;
+  border-color: #e0e7ff;
+}
+
+:root[data-theme="light"] .room-chip {
+  background: #f8fafc;
+  border-color: #c7d2fe;
+}
+
+:root[data-theme="light"] .room-chip-full {
+  background: #f3e8ff;
+  border-color: #d8b4fe;
+}
+
+:root[data-theme="light"] .room-chip:hover {
+  border-color: #5d5fef;
+  box-shadow: 0 10px 22px -12px rgba(93, 95, 239, 0.35);
+}
+
+:root[data-theme="light"] .pill-soft {
+  background: #e0f2fe;
+  color: #0369a1;
+}
+
+:root[data-theme="light"] .pill-branch {
+  background: #f3e8ff;
+  color: #7e22ce;
+}
+
+:root[data-theme="light"] .theme.corner {
+  background: #ffffff;
+  border-color: #e5e9f2;
+  color: #151d48;
+  box-shadow: 0 8px 24px -10px rgba(21, 29, 72, 0.14);
+}
+
+/* ===== Advanced Dark ↔ Light Theme Circular Wave Transition ===== */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+@keyframes themeIconMorph {
+  0% {
+    transform: scale(0.35) rotate(-180deg);
+    opacity: 0;
+  }
+  65% {
+    transform: scale(1.18) rotate(12deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes themeBtnPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(93, 95, 239, 0.55);
+  }
+  50% {
+    transform: scale(0.88);
+    box-shadow: 0 0 0 10px rgba(93, 95, 239, 0);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(93, 95, 239, 0);
+  }
+}
+
+@keyframes themeWaveExpand {
+  0% {
+    transform: translate(-50%, -50%) scale(0);
+    opacity: 0.9;
+    border-width: 14px;
+  }
+  65% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.06);
+    opacity: 0;
+    border-width: 2px;
+  }
+}
+
+.theme {
+  border-radius: 50%;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+.theme:hover {
+  transform: scale(1.12);
+}
+
+.theme.is-spinning {
+  animation: themeBtnPulse 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-icon-wrap {
+  display: grid;
+  place-items: center;
+  animation: themeIconMorph 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.theme-wave-ring {
+  position: fixed;
+  left: var(--wx);
+  top: var(--wy);
+  width: var(--wr);
+  height: var(--wr);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  border-style: solid;
+  border-color: rgba(93, 95, 239, 0.55);
+  box-shadow: 0 0 50px rgba(93, 95, 239, 0.35), inset 0 0 40px rgba(0, 149, 255, 0.2);
+  animation: themeWaveExpand 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.theme-wave-ring.is-dark {
+  border-color: rgba(167, 139, 250, 0.65);
+  box-shadow: 0 0 50px rgba(124, 58, 237, 0.45), inset 0 0 40px rgba(34, 211, 238, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .theme-icon-wrap,
+  .theme.is-spinning,
+  .theme-wave-ring {
+    animation: none !important;
+  }
+}

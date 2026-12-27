@@ -1,23 +1,93 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { X, Sun, Moon } from "lucide-react";
+
+function spawnThemeWave(x, y, maxR, toLight) {
+  const ring = document.createElement("div");
+  ring.className = "theme-wave-ring " + (toLight ? "is-light" : "is-dark");
+  ring.style.setProperty("--wx", x + "px");
+  ring.style.setProperty("--wy", y + "px");
+  ring.style.setProperty("--wr", maxR * 2 + "px");
+  document.body.appendChild(ring);
+  setTimeout(() => ring.remove(), 950);
+}
+
 export function ThemeButton({ className = "" }) {
   const [t, set] = useState(document.documentElement.dataset.theme || "dark");
+  const [spin, setSpin] = useState(false);
+  const btnRef = useRef(null);
+
   const flip = () => {
     const next = t === "dark" ? "light" : "dark";
+    const toLight = next === "light";
+    const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    const rect = btnRef.current?.getBoundingClientRect();
+    const x = rect ? rect.left + rect.width / 2 : window.innerWidth - 40;
+    const y = rect ? rect.top + rect.height / 2 : 32;
+    const maxR = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    const root = document.documentElement;
+    root.style.setProperty("--vt-x", x + "px");
+    root.style.setProperty("--vt-y", y + "px");
+    root.style.setProperty("--vt-r", maxR + "px");
+    root.dataset.vtDir = toLight ? "to-light" : "to-dark";
+
+    setSpin(false);
+    requestAnimationFrame(() => setSpin(true));
+
     const apply = () => {
-      document.documentElement.dataset.theme = next;
+      root.dataset.theme = next;
       try { localStorage.setItem("theme", next); } catch {}
       flushSync(() => set(next));
     };
-    // Cross-fade where supported; otherwise switch instantly
-    if (document.startViewTransition) document.startViewTransition(apply);
-    else apply();
+
+    if (!prefersReduced && document.startViewTransition) {
+      root.classList.add("is-theme-transitioning");
+      spawnThemeWave(x, y, maxR, toLight);
+      const transition = document.startViewTransition(apply);
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [
+                `circle(0px at ${x}px ${y}px)`,
+                `circle(${maxR}px at ${x}px ${y}px)`,
+              ],
+            },
+            {
+              duration: 780,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            },
+          );
+        })
+        .catch(() => {});
+      transition.finished.finally(() => {
+        root.classList.remove("is-theme-transitioning");
+        delete root.dataset.vtDir;
+      });
+    } else {
+      if (!prefersReduced) spawnThemeWave(x, y, maxR, toLight);
+      apply();
+    }
   };
+
   return (
-    <button type="button" className={"theme " + className} onClick={flip}
-      aria-label={t === "dark" ? "Switch to light theme" : "Switch to dark theme"}>
-      {t === "dark" ? <Sun /> : <Moon />}
+    <button
+      ref={btnRef}
+      type="button"
+      className={`theme ${spin ? "is-spinning" : ""} ${className}`}
+      onClick={flip}
+      onAnimationEnd={() => setSpin(false)}
+      aria-label={t === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+    >
+      <span className="theme-icon-wrap" key={t}>
+        {t === "dark" ? <Sun /> : <Moon />}
+      </span>
     </button>
   );
 }
