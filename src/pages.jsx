@@ -333,17 +333,70 @@ function Hostel({ db, role, user, insert, update }) {
     Object.fromEntries(db.rooms.map((r) => [r.room, true])),
   );
   const [pickRoom, setPickRoom] = useState({});
+  const [editStudent, setEditStudent] = useState(null);
+  const [customRoom, setCustomRoom] = useState("");
+  const [hostelToast, setHostelToast] = useState("");
 
   const used = (room) => db.students.filter((s) => s.room === room).length;
   const freeRooms = db.rooms
     .filter((r) => used(r.room) < Number(r.beds))
     .map((r) => r.room);
+  const allRoomNames = [
+    ...new Set([
+      ...db.rooms.map((r) => r.room),
+      ...db.students.map((s) => s.room).filter((rm) => rm && rm !== "-"),
+    ]),
+  ];
   const gate = role === "Security Guard";
   const rooms = db.rooms.map((r) => ({
     ...r,
-    occupied: r.total ?? used(r.room),
+    occupied: used(r.room),
     occupants: db.students.filter((s) => s.room === r.room),
   }));
+  const knownRoomSet = new Set(db.rooms.map((r) => r.room));
+  const extraRoomNames = [
+    ...new Set(
+      db.students
+        .map((s) => s.room)
+        .filter((rm) => rm && rm !== "-" && !knownRoomSet.has(rm)),
+    ),
+  ];
+  const extraRooms = extraRoomNames.map((rm, idx) => ({
+    id: `ext-${idx}-${rm}`,
+    room: rm,
+    block: rm[0]?.toUpperCase() || "-",
+    floor: "-",
+    beds: String(Math.max(used(rm), 1)),
+    item: "Assigned from database",
+    condition: "Good",
+    occupied: used(rm),
+    occupants: db.students.filter((s) => s.room === rm),
+  }));
+  const displayRooms = [...rooms, ...extraRooms];
+
+  const openEditRoom = (s) => {
+    setEditStudent({ ...s, newRoom: s.room && s.room !== "-" ? s.room : "" });
+    setCustomRoom("");
+  };
+
+  const saveStudentRoom = (e) => {
+    e.preventDefault();
+    if (!editStudent) return;
+    const chosen = (customRoom.trim() || editStudent.newRoom || "").trim();
+    const finalRoom = chosen || "-";
+    update("students", editStudent.id, {
+      room: finalRoom,
+      status: finalRoom === "-" ? "Unallocated" : "Allocated",
+    });
+    setHostelToast(
+      finalRoom === "-"
+        ? `${editStudent.name} removed from room (Unallocated).`
+        : `${editStudent.name} assigned to ${finalRoom} Room.`,
+    );
+    setTimeout(() => setHostelToast(""), 4000);
+    setEditStudent(null);
+    setCustomRoom("");
+  };
   const unallocated = db.students.filter(
     (s) => s.status === "Unallocated" || s.room === "-",
   );
@@ -359,7 +412,7 @@ function Hostel({ db, role, user, insert, update }) {
     setOpenRooms(Object.fromEntries(rooms.map((r) => [r.room, val])));
 
   const q = query.trim().toLowerCase();
-  const visibleRooms = rooms.filter((r) => {
+  const visibleRooms = displayRooms.filter((r) => {
     if (blockFilter && r.block !== blockFilter) return false;
     const cap = Number(r.beds);
     if (statusFilter === "full" && r.occupied < cap) return false;
@@ -379,16 +432,21 @@ function Hostel({ db, role, user, insert, update }) {
     return matchRoom || matchStudent;
   });
 
-  const totalBeds = rooms.reduce((a, r) => a + Number(r.beds), 0);
-  const totalOccupied = rooms.reduce((a, r) => a + r.occupied, 0);
+  const totalBeds = displayRooms.reduce((a, r) => a + Number(r.beds), 0);
+  const totalOccupied = displayRooms.reduce((a, r) => a + r.occupied, 0);
 
   return (
     <>
+      {hostelToast && (
+        <div className="card !py-3 !px-4 font-semibold text-green-800 bg-green-100 fade-pop">
+          {hostelToast}
+        </div>
+      )}
       {staff(role) && (
         <>
           <Stats
             items={[
-              ["Total rooms", rooms.length],
+              ["Total rooms", displayRooms.length],
               ["Beds occupied", `${totalOccupied}/${totalBeds}`],
               ["Available beds", Math.max(0, totalBeds - totalOccupied)],
               ["Unallocated students", unallocated.length],
@@ -404,6 +462,14 @@ function Hostel({ db, role, user, insert, update }) {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                {db.students.length > 0 && (
+                  <button
+                    className="btn"
+                    onClick={() => openEditRoom(unallocated[0] || db.students[0])}
+                  >
+                    Assign / Change Room
+                  </button>
+                )}
                 <button className="btn2" onClick={() => setAll(true)}>
                   Expand all
                 </button>
@@ -413,7 +479,7 @@ function Hostel({ db, role, user, insert, update }) {
               </div>
             </div>
             <div className="flex flex-wrap gap-3">
-              {rooms.map((r, idx) => {
+              {displayRooms.map((r, idx) => {
                 const cap = Number(r.beds);
                 const full = r.occupied >= cap;
                 return (
@@ -615,19 +681,27 @@ function Hostel({ db, role, user, insert, update }) {
                                           {s.presence || "IN"}
                                         </span>
                                       </td>
-                                      <td className="p-2">
+                                      <td className="p-2 space-x-1.5">
                                         {s.status !== "Inactive" && (
-                                          <button
-                                            className="btn2"
-                                            onClick={() =>
-                                              update("students", s.id, {
-                                                room: "-",
-                                                status: "Unallocated",
-                                              })
-                                            }
-                                          >
-                                            Vacate
-                                          </button>
+                                          <>
+                                            <button
+                                              className="btn2"
+                                              onClick={() => openEditRoom(s)}
+                                            >
+                                              Edit
+                                            </button>
+                                            <button
+                                              className="btn2"
+                                              onClick={() =>
+                                                update("students", s.id, {
+                                                  room: "-",
+                                                  status: "Unallocated",
+                                                })
+                                              }
+                                            >
+                                              Vacate
+                                            </button>
+                                          </>
                                         )}
                                       </td>
                                     </tr>
@@ -720,11 +794,20 @@ function Hostel({ db, role, user, insert, update }) {
                               >
                                 Allocate
                               </button>
+                              <button
+                                className="btn2 !py-1.5"
+                                onClick={() => openEditRoom(s)}
+                              >
+                                Edit
+                              </button>
                             </div>
                           ) : (
-                            <span className="text-xs text-slate-500">
-                              No free rooms
-                            </span>
+                            <button
+                              className="btn2 !py-1.5"
+                              onClick={() => openEditRoom(s)}
+                            >
+                              Edit / Assign Room
+                            </button>
                           )}
                         </td>
                       </tr>
@@ -735,6 +818,91 @@ function Hostel({ db, role, user, insert, update }) {
             </section>
           )}
         </>
+      )}
+      {editStudent && (
+        <Modal
+          title={`Assign / Change Room — ${editStudent.name}`}
+          close={() => setEditStudent(null)}
+        >
+          <form className="space-y-3" onSubmit={saveStudentRoom}>
+            <div className="rounded-xl p-3 bg-slate-50 border border-slate-200 text-xs text-slate-800 space-y-1">
+              <div>
+                <b>Student:</b> {editStudent.name} ({editStudent.roll})
+              </div>
+              <div>
+                <b>Current room:</b>{" "}
+                {editStudent.room && editStudent.room !== "-"
+                  ? editStudent.room
+                  : "Unallocated"}
+              </div>
+              <div>
+                <b>Phone:</b> {editStudent.mobile || "—"}
+              </div>
+            </div>
+            <label className="block font-semibold">
+              Choose student
+              <select
+                className="inp"
+                value={editStudent.id}
+                onChange={(e) => {
+                  const found = db.students.find(
+                    (st) => String(st.id) === e.target.value,
+                  );
+                  if (found) openEditRoom(found);
+                }}
+              >
+                {db.students
+                  .filter((st) => st.status !== "Inactive")
+                  .map((st) => (
+                    <option key={st.id} value={st.id}>
+                      {st.name} ({st.roll}) — Current: {st.room || "-"}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="block font-semibold">
+              Select room
+              <select
+                className="inp"
+                value={editStudent.newRoom}
+                onChange={(e) =>
+                  setEditStudent({ ...editStudent, newRoom: e.target.value })
+                }
+              >
+                <option value="">Unallocated (-)</option>
+                {allRoomNames.map((rm) => {
+                  const meta = db.rooms.find((x) => x.room === rm);
+                  const occ = used(rm);
+                  const cap = meta ? Number(meta.beds) : occ;
+                  return (
+                    <option key={rm} value={rm}>
+                      {rm} {meta ? `— ${occ}/${cap} occupied${occ >= cap ? " (Full)" : ""}` : `— ${occ} occupied`}
+                    </option>
+                  );
+                })}
+              </select>
+            </label>
+            <label className="block font-semibold">
+              Or type a room number
+              <input
+                className="inp"
+                placeholder="e.g. F30, F29, A-101"
+                value={customRoom}
+                onChange={(e) => setCustomRoom(e.target.value)}
+              />
+            </label>
+            <div className="flex gap-2 pt-1">
+              <button className="btn flex-1 !py-2.5">Save room</button>
+              <button
+                type="button"
+                className="btn2"
+                onClick={() => setEditStudent(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </Modal>
       )}
       {(staff(role) || role === "Student") && (
         <Table
@@ -789,13 +957,20 @@ const TIMES = {
 };
 function Mess({ today, db, role, user, insert, update }) {
   const student = role === "Student";
+  const canEdit = role === "Mess Staff" || staff(role);
   const [edit, setEdit] = useState(null);
+  const [menuToast, setMenuToast] = useState("");
   const day = new Date(today + "T12:00").toLocaleDateString("en-US", {
     weekday: "long",
   });
   const now = db.menu.find((m) => m.day === day);
   return (
     <>
+      {menuToast && (
+        <div className="card !py-3 !px-4 font-semibold text-green-800 bg-green-100 fade-pop">
+          {menuToast}
+        </div>
+      )}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {meals.map((m) => (
           <article key={m} className="card">
@@ -810,35 +985,53 @@ function Mess({ today, db, role, user, insert, update }) {
         rows={db.menu}
         cols="day breakfast lunch snacks dinner"
         actions={
-          role === "Mess Staff"
-            ? (m) => [["Edit", () => setEdit(m)]]
+          canEdit
+            ? (m) => [["Edit", () => setEdit({ ...m })]]
             : undefined
         }
       />
       {edit && (
-        <Modal title={"Edit " + edit.day} close={() => setEdit(null)}>
+        <Modal title={"Edit Mess Menu — " + edit.day} close={() => setEdit(null)}>
           <form
-            className="space-y-2"
+            className="space-y-3"
             onSubmit={(e) => {
               e.preventDefault();
-              update("menu", edit.id, edit);
+              update("menu", edit.id, {
+                breakfast: edit.breakfast.trim(),
+                lunch: edit.lunch.trim(),
+                snacks: edit.snacks.trim(),
+                dinner: edit.dinner.trim(),
+              });
+              setMenuToast(`Updated ${edit.day} mess menu.`);
+              setTimeout(() => setMenuToast(""), 4000);
               setEdit(null);
             }}
           >
             {meals.map((m) => (
-              <label key={m} className="block">
+              <label key={m} className="block font-semibold">
                 {m}
-                <input
+                <textarea
                   required
+                  rows={2}
                   className="inp"
-                  value={edit[m.toLowerCase()]}
+                  placeholder={`Enter ${m.toLowerCase()} items…`}
+                  value={edit[m.toLowerCase()] || ""}
                   onChange={(e) =>
                     setEdit({ ...edit, [m.toLowerCase()]: e.target.value })
                   }
                 />
               </label>
             ))}
-            <button className="btn">Save menu</button>
+            <div className="flex gap-2 pt-1">
+              <button className="btn flex-1 !py-2.5">Save menu</button>
+              <button
+                type="button"
+                className="btn2"
+                onClick={() => setEdit(null)}
+              >
+                Cancel
+              </button>
+            </div>
           </form>
         </Modal>
       )}
@@ -2051,6 +2244,7 @@ function Complaints({ db, role, user, insert, update, notify }) {
 function Notices({ db, role, user, today, insert, update, notify }) {
   const manage = staff(role) || role === "Event Coordinator";
   const [noticeOpen, setNoticeOpen] = useState(false);
+  const [viewNotice, setViewNotice] = useState(null);
   const [noticeErr, setNoticeErr] = useState("");
   const [noticeToast, setNoticeToast] = useState("");
   const emptyNotice = {
@@ -2103,6 +2297,7 @@ function Notices({ db, role, user, today, insert, update, notify }) {
         title="Noticeboard, festivals and competitions"
         rows={db.notices}
         cols="title type date details"
+        actions={(n) => [["Open notice", () => setViewNotice(n)]]}
         add={
           manage && (
             <button className="btn" onClick={() => setNoticeOpen(true)}>
@@ -2112,6 +2307,29 @@ function Notices({ db, role, user, today, insert, update, notify }) {
           )
         }
       />
+      {viewNotice && (
+        <Modal
+          title={viewNotice.title}
+          close={() => setViewNotice(null)}
+        >
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <span className="pill-soft">{viewNotice.type}</span>
+              <span className="opacity-75">{viewNotice.date}</span>
+            </div>
+            <div className="rounded-xl border border-slate-200 p-4 text-sm leading-relaxed whitespace-pre-wrap">
+              {viewNotice.details}
+            </div>
+            <button
+              type="button"
+              className="btn w-full !py-2.5"
+              onClick={() => setViewNotice(null)}
+            >
+              Close
+            </button>
+          </div>
+        </Modal>
+      )}
       {noticeOpen && (
         <Modal
           title="Post new notice"

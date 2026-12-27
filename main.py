@@ -193,7 +193,7 @@ def change(db, d, u, b):
             "applications": staff,
             "complaints": staff or r in ("Student", "Hostel Worker"),
             "students": staff,
-            "menu": r == "Mess Staff",
+            "menu": r == "Mess Staff" or staff,
             "fees": r == "Student" or staff,
             "tasks": r in ("Mess Staff", "Hostel Worker"),
             "visitors": staff or r == "Security Guard",
@@ -632,6 +632,25 @@ def api(op: str, b: dict, request: Request, response: Response):
             save()
             return dict(created=created, head=head)
         if op == "change":
+            if (
+                profile.get("source") == "supabase"
+                and b.get("table") == "students"
+                and b.get("id") is not None
+                and staff
+                and isinstance(b.get("value"), dict)
+                and "room" in b["value"]
+            ):
+                admin_scope = None if profile.get("is_master") else profile.get("db_id")
+                try:
+                    updated = supabase_auth.update_student_room(
+                        int(b["id"]),
+                        b["value"].get("room"),
+                        admin_scope,
+                    )
+                except Exception as exc:
+                    raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
+                require(updated is not None, "Student not found or access denied")
+                return True
             try:
                 change(db, d, u, b)
             except sqlite3.IntegrityError:

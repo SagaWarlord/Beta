@@ -517,3 +517,37 @@ def list_students_for_admin(admin_id: int | None = None) -> list[dict[str, Any]]
                 )
             cols = [d.name for d in cur.description]
             return [_student_row_to_profile(dict(zip(cols, r))) for r in cur.fetchall()]
+
+
+def update_student_room(
+    student_id: int,
+    room_no: str | None,
+    admin_id: int | None = None,
+) -> dict[str, Any] | None:
+    """Update room_no for a student in public.students (scoped to admin_id when provided)."""
+    cleaned_room = (room_no or "").strip()
+    db_room = None if cleaned_room in ("", "-") else cleaned_room
+    with supabase_db.get_connection() as conn:
+        with conn.cursor() as cur:
+            if admin_id is not None:
+                cur.execute(
+                    """
+                    UPDATE public.students
+                    SET room_no = %s
+                    WHERE id = %s AND admin_id = %s
+                    RETURNING id, name, roll_no, room_no
+                    """,
+                    (db_room, int(student_id), int(admin_id)),
+                )
+            else:
+                cur.execute(
+                    """
+                    UPDATE public.students
+                    SET room_no = %s
+                    WHERE id = %s
+                    RETURNING id, name, roll_no, room_no
+                    """,
+                    (db_room, int(student_id)),
+                )
+            row = _fetchone_dict(cur)
+            return row
