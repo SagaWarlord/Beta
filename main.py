@@ -1,16 +1,54 @@
 """Hostel Connect beta. Run from this folder with uvicorn main:app."""
 
-import json, sqlite3, secrets, hashlib, time, io, csv, os
+import json, sqlite3, secrets, hashlib, hmac, base64, time, io, csv, os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import supabase_db
+import supabase_auth
 
 BASE_DIR = Path(__file__).resolve().parent
 DIST_DIR = BASE_DIR / "dist"
 SEED_PATH = BASE_DIR / "seed.json"
+_EPHEMERAL_SECRET = secrets.token_hex(32)
+
+
+def _session_secret() -> bytes:
+    raw = os.getenv("SESSION_SECRET", "").strip()
+    if not raw:
+        dsn = supabase_db.get_dsn()
+        raw = hashlib.sha256(f"hc-session:{dsn}".encode()).hexdigest() if dsn else _EPHEMERAL_SECRET
+    return raw.encode("utf-8")
+
+
+def sign_session(payload: dict) -> str:
+    data = base64.urlsafe_b64encode(
+        json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    ).decode("ascii").rstrip("=")
+    sig = hmac.new(_session_secret(), data.encode("ascii"), hashlib.sha256).hexdigest()
+    return f"v2.{data}.{sig}"
+
+
+def read_session(token: str) -> dict | None:
+    if not token or not token.startswith("v2."):
+        return None
+    parts = token.split(".")
+    if len(parts) != 3:
+        return None
+    _, data, sig = parts
+    expected = hmac.new(_session_secret(), data.encode("ascii"), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(sig, expected):
+        return None
+    try:
+        padded = data + "=" * (-len(data) % 4)
+        payload = json.loads(base64.urlsafe_b64decode(padded.encode("ascii")).decode("utf-8"))
+        if payload.get("exp", 0) < time.time():
+            return None
+        return payload
+    except Exception:
+        return None
 
 app = FastAPI(docs_url=None, redoc_url=None)
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -235,10 +273,77 @@ def change(db, d, u, b):
     d[k].insert(0, dict(v, id=max([x["id"] for x in d[k]] + [0]) + 1))
 
 
+def build_sqlite_profile(d: dict, u: dict) -> dict:
+    r = u["role"]
+    if r == "Student":
+        s = next((x for x in d["students"] if x.get("roll") == u["uid"]), None)
+        room_no = (s or {}).get("room", "-")
+        rm = next((x for x in d["rooms"] if x.get("room") == room_no), None)
+        return {
+            "source": "local_sqlite",
+            "db_id": (s or {}).get("id"),
+            "uid": u["uid"],
+            "roll_no": u["uid"],
+            "name": u["name"],
+            "role": r,
+            "room_no": room_no,
+            "block": (rm or {}).get("block"),
+            "floor": (rm or {}).get("floor"),
+            "mobile_no": (s or {}).get("mobile", "-"),
+            "branch": (s or {}).get("branch", "-"),
+            "state": (s or {}).get("presence", "IN"),
+            "allocation_status": (s or {}).get("status", "Unallocated"),
+            "last_scan_at": None,
+            "warden_name": "Dr. Meera Nair",
+            "warden_username": "admin",
+        }
+    return {
+        "source": "local_sqlite",
+        "uid": u["uid"],
+        "username": u["uid"],
+        "name": u["name"],
+        "role": r,
+        "is_master": r == "Administrator",
+        "managed_students": len(d["students"]) if r in ("Warden", "Administrator") else None,
+    }
+
+
+def apply_supabase_student_profile(out: dict, d: dict, profile: dict) -> dict:
+    room_no = profile.get("room_no") or "-"
+    local_match = next(
+        (x for x in d["students"] if str(x.get("roll", "")).lower() == profile["roll_no"].lower()),
+        None,
+    )
+    rm = next((x for x in d["rooms"] if x.get("room") == room_no), None)
+    if rm:
+        profile["block"] = rm.get("block")
+        profile["floor"] = rm.get("floor")
+    if local_match and local_match.get("branch"):
+        profile["branch"] = local_match.get("branch")
+    profile["allocation_status"] = "Allocated" if room_no and room_no != "-" else "Unallocated"
+
+    student_row = {
+        "id": profile["db_id"],
+        "name": profile["name"],
+        "roll": profile["roll_no"],
+        "room": room_no,
+        "mobile": profile.get("mobile_no") or "-",
+        "branch": profile.get("branch") or "-",
+        "presence": profile.get("state") or "IN",
+        "status": profile["allocation_status"],
+        "last_scan_at": profile.get("last_scan_at"),
+    }
+    out["students"] = [student_row]
+    for x in out.get("rooms", []):
+        x["total"] = sum(s.get("room") == x.get("room") for s in d["students"])
+    return out
+
+
 @app.post("/api/{op}")
 def api(op: str, b: dict, request: Request, response: Response):
     require(request.headers.get("x-portal") == "beta")
     token = request.cookies.get("hc", "")
+    is_vercel = bool(os.getenv("VERCEL"))
     with connect() as db:
         db.execute("BEGIN IMMEDIATE")
 
@@ -249,37 +354,89 @@ def api(op: str, b: dict, request: Request, response: Response):
             return [dict(x) for x in db.execute(q, args)]
 
         if op == "login":
+            login_id = str(b.get("id", "")).strip()
+            password = str(b.get("password", ""))
+            require(login_id and password, "Enter your login ID and password")
+
+            # 1. Authenticate against Supabase (public.admins / public.students) when configured
+            if supabase_auth.is_enabled():
+                try:
+                    profile = supabase_auth.authenticate(login_id, password)
+                except Exception as exc:
+                    raise HTTPException(503, f"Database login error: {type(exc).__name__}")
+                if profile:
+                    sess_token = sign_session({
+                        "uid": profile["uid"],
+                        "role": profile["role"],
+                        "source": "supabase",
+                        "exp": int(time.time() + 43200),
+                    })
+                    response.set_cookie(
+                        "hc", sess_token, max_age=43200, httponly=True, samesite="lax", secure=is_vercel
+                    )
+                    return {
+                        "ok": True,
+                        "source": "supabase",
+                        "user": {
+                            "uid": profile["uid"],
+                            "name": profile["name"],
+                            "role": profile["role"],
+                        },
+                        "profile": profile,
+                    }
+                if not supabase_auth.allow_local_fallback():
+                    raise HTTPException(403, "Incorrect ID or password")
+
+            # 2. Local SQLite auth fallback (when Supabase not configured or fallback enabled)
             db.execute(
                 "delete from auth where token=? or expires<?", (token, time.time())
             )
-            a = one("select * from accounts where uid=? and active=1", b["id"].strip())
+            a = one("select * from accounts where uid=? and active=1", login_id)
             require(
-                a and secrets.compare_digest(a["pw"], digest(b["password"], a["salt"])),
+                a and secrets.compare_digest(a["pw"], digest(password, a["salt"])),
                 "Incorrect ID or password",
             )
-            token = secrets.token_urlsafe()
+            new_token = secrets.token_urlsafe()
             db.execute(
-                "insert into auth values(?,?,?)", (token, a["uid"], time.time() + 43200)
+                "insert into auth values(?,?,?)", (new_token, a["uid"], time.time() + 43200)
             )
             response.set_cookie(
-                "hc", token, max_age=43200, httponly=True, samesite="lax"
+                "hc", new_token, max_age=43200, httponly=True, samesite="lax", secure=is_vercel
             )
             return True
         if op == "logout":
             db.execute("delete from auth where token=?", (token,))
             response.delete_cookie("hc")
             return True
-        a = one(
-            "select a.uid,a.name,a.role from accounts a join auth t on t.uid=a.uid where t.token=? and expires>? and active=1",
-            token,
-            time.time(),
-        )
-        if not a:
-            raise HTTPException(401, "Sign in again")
-        u = dict(a)
+
+        # Resolve authenticated session (Supabase signed cookie OR local SQLite token)
+        profile = None
+        signed = read_session(token)
+        if signed and signed.get("source") == "supabase":
+            if not supabase_auth.is_enabled():
+                raise HTTPException(401, "Sign in again")
+            try:
+                profile = supabase_auth.get_profile_by_identity(signed["uid"], signed["role"])
+            except Exception as exc:
+                raise HTTPException(503, f"Database unavailable: {type(exc).__name__}")
+            if not profile:
+                raise HTTPException(401, "Sign in again")
+            u = {"uid": profile["uid"], "name": profile["name"], "role": profile["role"]}
+        else:
+            a = one(
+                "select a.uid,a.name,a.role from accounts a join auth t on t.uid=a.uid where t.token=? and expires>? and active=1",
+                token,
+                time.time(),
+            )
+            if not a:
+                raise HTTPException(401, "Sign in again")
+            u = dict(a)
+
         r = u["role"]
         staff = r in ("Warden", "Administrator")
         d = json.loads(one("select body from campus")[0])
+        if profile is None:
+            profile = build_sqlite_profile(d, u)
         today = stamp()[:10]
         db.execute(
             "update sessions set status='Closed' where date<? and status='Active'",
@@ -290,10 +447,16 @@ def api(op: str, b: dict, request: Request, response: Response):
             db.execute("update campus set body=?", (json.dumps(d),))
 
         if op == "state":
-            return dict(user=u, db=visible(d, u), today=today)
+            out_db = visible(d, u)
+            if profile.get("source") == "supabase" and r == "Student":
+                out_db = apply_supabase_student_profile(out_db, d, profile)
+            return dict(user=u, profile=profile, db=out_db, today=today)
         if op == "supabase_status":
             require(staff)
-            return supabase_db.check_connection()
+            status = supabase_db.check_connection()
+            status["auth_enabled"] = supabase_auth.is_enabled()
+            status["active_source"] = profile.get("source")
+            return status
         if op == "create_fee":
             require(staff)
             head = str(b.get("head", "")).strip()

@@ -77,10 +77,10 @@ function Login({ done }) {
           <p>{COLLEGE}</p>
         </div>
         <form
-          key={role}
           className="space-y-5"
           onSubmit={async (e) => {
             e.preventDefault();
+            set("");
             try {
               await api("login", Object.fromEntries(new FormData(e.target)));
               done();
@@ -91,10 +91,10 @@ function Login({ done }) {
         >
           <div>
             <h1>Welcome back</h1>
-            <p>Sign in to your hostel account.</p>
+            <p>Sign in with your database login ID and password.</p>
           </div>
           <label>
-            Account type
+            Account type (hint)
             <select
               className="inp"
               value={role}
@@ -109,18 +109,24 @@ function Login({ done }) {
             </select>
           </label>
           <label>
-            {role === "Student" ? "Roll number" : "Username"}
+            {role === "Student" ? "Roll number / Login ID" : "Username / Login ID"}
             <input
               required
+              autoComplete="username"
               className="inp"
               name="id"
-              defaultValue={choices[role]}
+              placeholder={
+                role === "Student"
+                  ? "Enter student roll number"
+                  : "Enter warden or staff username"
+              }
             />
           </label>
           <label>
             Password
             <input
               required
+              autoComplete="current-password"
               className="inp"
               type="password"
               name="password"
@@ -131,7 +137,9 @@ function Login({ done }) {
           <button className="btn w-full !py-3">
             Sign in <ArrowUpRight size={18} />
           </button>
-          <p className="text-xs">Local beta · Sample accounts only</p>
+          <p className="text-xs">
+            Role, display name, room no. & profile load directly from the database.
+          </p>
         </form>
       </div>
     </main>
@@ -187,6 +195,7 @@ export default function App() {
     );
   const {
     db,
+    profile = {},
     user: { role, name: user, uid },
     today,
   } = state;
@@ -206,6 +215,7 @@ export default function App() {
   const unread = notes.filter((n) => !n.read.includes("|" + uid + "|")).length;
   const ctx = {
     db,
+    profile,
     user,
     uid,
     role,
@@ -383,20 +393,107 @@ export default function App() {
       </main>
       {panel && (
         <Modal title={panel} close={() => setPanel("")}>
-          {panel === "Profile" ? (
-            <div>
-              <b>{user}</b>
-              <br />
-              {role} · {uid}
-              <br />
-              {role === "Student" && (
-                <p>
-                  Room {db.students[0].room} · {db.students[0].branch || "CSE"} · {db.students[0].mobile}
-                </p>
-              )}
-              {COLLEGE} (fictional)
-            </div>
-          ) : (
+          {panel === "Profile" ? (() => {
+            const displayName = profile.name || user;
+            const initials = displayName
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((w) => w[0].toUpperCase())
+              .join("") || "U";
+            const studentRecord = role === "Student" ? db.students[0] || {} : {};
+            const isSupa = profile.source === "supabase";
+            const rows =
+              role === "Student"
+                ? [
+                    ["Full name", displayName],
+                    ["Roll no. / Login ID", profile.roll_no || uid],
+                    ["Room no.", profile.room_no || studentRecord.room || "—"],
+                    [
+                      "Block / Floor",
+                      profile.block
+                        ? `Block ${profile.block}${profile.floor ? `, Floor ${profile.floor}` : ""}`
+                        : "—",
+                    ],
+                    ["Mobile no.", profile.mobile_no || studentRecord.mobile || "—"],
+                    ["Branch", profile.branch || studentRecord.branch || "—"],
+                    ["Current state", profile.state || studentRecord.presence || "—"],
+                    [
+                      "Allocation status",
+                      profile.allocation_status || studentRecord.status || "—",
+                    ],
+                    ["Last gate scan", profile.last_scan_at || "No scans yet"],
+                    [
+                      "Assigned warden",
+                      profile.warden_name && profile.warden_name !== "-"
+                        ? `${profile.warden_name}${
+                            profile.warden_username && profile.warden_username !== "-"
+                              ? ` (${profile.warden_username})`
+                              : ""
+                          }`
+                        : "—",
+                    ],
+                    ["Database ID", profile.db_id != null ? `#${profile.db_id}` : "—"],
+                    ["College", COLLEGE],
+                  ]
+                : [
+                    ["Full name", displayName],
+                    ["Username / Login ID", profile.username || uid],
+                    ["Role", role],
+                    ...(role === "Warden" || role === "Administrator"
+                      ? [
+                          ["Master admin", profile.is_master ? "Yes" : "No"],
+                          [
+                            "Managed students",
+                            profile.managed_students != null
+                              ? String(profile.managed_students)
+                              : "—",
+                          ],
+                        ]
+                      : []),
+                    ["Database ID", profile.db_id != null ? `#${profile.db_id}` : "—"],
+                    ["College", COLLEGE],
+                  ];
+
+            return (
+              <div className="space-y-4">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-2xl grid place-items-center font-bold text-lg text-white shrink-0 bg-blue-700 shadow-lg" style={{ background: "linear-gradient(135deg, #5d5fef, #0891b2)" }}>
+                    {initials}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="font-bold text-base truncate">{displayName}</div>
+                    <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                      <span className="pill-branch">{role}</span>
+                      <span
+                        className={
+                          "rounded-full px-2 py-0.5 text-[11px] font-semibold " +
+                          (isSupa
+                            ? "bg-green-100 text-green-800"
+                            : "bg-amber-100 text-amber-800")
+                        }
+                      >
+                        {isSupa ? "Supabase DB" : "Local SQLite"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 text-sm">
+                  {rows.map(([label, val]) => (
+                    <div
+                      key={label}
+                      className="flex items-center justify-between gap-3 px-3.5 py-2"
+                    >
+                      <span className="text-slate-500 text-xs shrink-0">{label}</span>
+                      <span className="font-semibold text-right break-all">
+                        {val}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            );
+          })() : (
             <div className="space-y-4">
               <div>
                 <p className="mb-2">Display density</p>

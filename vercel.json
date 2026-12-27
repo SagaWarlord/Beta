@@ -4,7 +4,7 @@
   "outputDirectory": "dist",
   "functions": {
     "api/index.py": {
-      "includeFiles": "{main.py,supabase_db.py,seed.json}"
+      "includeFiles": "{main.py,supabase_db.py,supabase_auth.py,seed.json}"
     }
   },
   "rewrites": [

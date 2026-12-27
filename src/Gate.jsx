@@ -113,7 +113,7 @@ export function Gate({ role, db, user, refresh, today, insert, update }) {
     [msg, say] = useState(""),
     [retry, keep] = useState(),
     [selected, pick] = useState("");
-  const me = db.students[0];
+  const me = db.students[0] || { roll: "-", room: "-", presence: "IN", mobile: "-" };
   async function load() {
     set(await api("gate", { date }));
   }
