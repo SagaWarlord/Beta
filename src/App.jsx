@@ -33,6 +33,7 @@ import { PAGES, Notifications } from "./pages";
 const ICONS = [
   LayoutDashboard,
   ScanLine,
+  ScanLine,
   Users,
   FileText,
   BedDouble,
@@ -226,7 +227,7 @@ export default function App() {
   );
   // Global search covers pages and records that are not personal
   const index = [
-    ...allowed.map(([p, l]) => [l, p]),
+    ...allowed.map(([p, l, href]) => [l, p, href]),
     ...db.notices.map((n) => [n.title, "notices"]),
     ...db.events.map((n) => [n.name, "notices"]),
     ...db.contacts.map((c) => [c.name + ", " + c.role, "contacts"]),
@@ -256,12 +257,13 @@ export default function App() {
           />
           {q && (
             <div className="absolute top-11 inset-x-0 card !p-1 text-slate-900">
-              {hits.map(([l, p], i) => (
+              {hits.map(([l, p, href], i) => (
                 <button
                   key={i}
                   className="block w-full text-left p-2 hover:bg-blue-50"
                   onClick={() => {
-                    nav("/" + p);
+                    if (href) window.open(href, "_blank", "noopener,noreferrer");
+                    else nav("/" + p);
                     setQ("");
                   }}
                 >
@@ -308,8 +310,29 @@ export default function App() {
       <aside
         className={`fixed top-14 bottom-0 left-0 z-20 bg-white border-r border-slate-200 overflow-y-auto transition-all ${open ? "w-56" : "w-0 lg:w-14"}`}
       >
-        {allowed.map(([p, l]) => {
+        {allowed.map(([p, l, href]) => {
           const Icon = ICONS[MODULES.findIndex((m) => m[0] === p)];
+          if (href) {
+            return (
+              <a
+                key={p}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={l}
+                onClick={() => window.innerWidth < 1024 && setOpen(false)}
+                className="flex gap-3 p-3.5 whitespace-nowrap font-semibold hover:bg-blue-50"
+              >
+                <Icon className="w-5 shrink-0" />
+                {open && (
+                  <>
+                    <span className="flex-1">{l}</span>
+                    <ArrowUpRight className="w-4 h-4 shrink-0 opacity-70" />
+                  </>
+                )}
+              </a>
+            );
+          }
           return (
             <NavLink
               key={p}
@@ -332,7 +355,9 @@ export default function App() {
         className={`workspace p-4 space-y-4 transition-all ${open ? "lg:ml-56" : "lg:ml-14"}`}
       >
         <Routes>
-          {allowed.map(([p, l]) => {
+          {allowed
+            .filter(([, , href]) => !href)
+            .map(([p, l]) => {
             const Page = p === "gate" ? Gate : PAGES[p];
             return (
               <Route

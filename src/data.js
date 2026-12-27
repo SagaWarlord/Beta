@@ -13,6 +13,7 @@ export const PASSWORD = "demo123";
 export const MODULES = [
   ["", "Dashboard"],
   ["gate", "Gate & attendance"],
+  ["hostel-gate", "Hostel Gate", "https://hostelcheckin.vercel.app/admin"],
   ["students", "Students"],
   ["applications", "Applications"],
   ["hostel", "Hostel Management"],
@@ -25,7 +26,9 @@ export const MODULES = [
 ];
 const common = ["", "notices", "contacts", "assistant"];
 export const ACCESS = {
-  Student: MODULES.map((m) => m[0]).filter((k) => k !== "gate" && k !== "students"),
+  Student: MODULES.map((m) => m[0]).filter(
+    (k) => k !== "gate" && k !== "hostel-gate" && k !== "students",
+  ),
   Warden: MODULES.map((m) => m[0]).filter((k) => k !== "gate"),
   Administrator: MODULES.map((m) => m[0]).filter((k) => k !== "gate"),
   "Hostel Worker": [...common, "complaints"],
