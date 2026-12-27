@@ -1180,9 +1180,28 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
     reader.readAsDataURL(file);
   };
 
-  const submitNewFee = async (e) => {
-    e.preventDefault();
+  const submitNewFee = async (overrideScope) => {
     setFeeErr("");
+    if (!feeForm.head.trim() || !feeForm.amount || !feeForm.due) {
+      setFeeErr("Fill in fee name, amount, and due date.");
+      return;
+    }
+    if (Number(feeForm.amount) <= 0) {
+      setFeeErr("Amount must be positive.");
+      return;
+    }
+    const nextScope = overrideScope || feeForm.scope;
+    if (nextScope === "student") {
+      if (feeForm.scope !== "student" || !feeForm.target) {
+        setFeeForm((prev) => ({
+          ...prev,
+          scope: "student",
+          target: prev.scope === "student" ? prev.target : "",
+        }));
+        setFeeErr("Select a student above, then click Assign to student.");
+        return;
+      }
+    }
     if (
       feeForm.paymentMode === "bank" &&
       (!feeForm.accountNo.trim() || !feeForm.ifsc.trim())
@@ -1195,7 +1214,12 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
       return;
     }
     try {
-      const res = await api("create_fee", feeForm);
+      const payload = {
+        ...feeForm,
+        scope: nextScope,
+        target: nextScope === "all" ? "" : feeForm.target,
+      };
+      const res = await api("create_fee", payload);
       setNewFeeOpen(false);
       setFeeForm(emptyFeeForm);
       setFeeErr("");
@@ -1584,7 +1608,7 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
 
       {newFeeOpen && (
         <Modal title="Create new fee option" close={() => setNewFeeOpen(false)}>
-          <form className="space-y-3" onSubmit={submitNewFee}>
+          <form className="space-y-3" onSubmit={(e) => e.preventDefault()}>
             <label className="block font-semibold">
               Fee name / head
               <input
@@ -1828,13 +1852,26 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
                 {feeErr}
               </p>
             )}
-            <div className="flex gap-2">
-              <button className="btn flex-1 !py-2.5">
-                Create & assign fee
-              </button>
+            <div className="space-y-2 pt-1">
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  className="btn !py-2.5 !text-xs"
+                  onClick={() => submitNewFee("student")}
+                >
+                  Assign to student
+                </button>
+                <button
+                  type="button"
+                  className="btn !py-2.5 !text-xs"
+                  onClick={() => submitNewFee("all")}
+                >
+                  Assign to all
+                </button>
+              </div>
               <button
                 type="button"
-                className="btn2"
+                className="btn2 w-full !py-2"
                 onClick={() => {
                   setNewFeeOpen(false);
                   setFeeErr("");
