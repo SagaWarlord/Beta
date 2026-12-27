@@ -40,16 +40,15 @@ def cmd_check() -> None:
             cur.execute("SELECT id, username, name, is_master, password_hash FROM public.admins ORDER BY id")
             print("=== public.admins ===")
             for aid, username, name, is_master, pw_hash in cur.fetchall():
-                pw_str = pw_hash or ""
-                ok = pw_str.startswith("scrypt$") or pw_str.startswith("scrypt:")
+                fmt = supabase_auth.describe_hash_format(pw_hash or "")
                 role = "Administrator" if is_master else "Warden"
-                print(f"  #{aid} {username} ({name}) [{role}] -> {'scrypt OK' if ok else 'NEEDS SCRYPT RESET'}")
+                print(f"  #{aid} {username} ({name}) [{role}] -> format: {fmt}")
 
             cur.execute("SELECT id, roll_no, name, room_no, password_hash, password_salt FROM public.students ORDER BY id")
             print("\n=== public.students ===")
             for sid, roll_no, name, room_no, pw_hash, pw_salt in cur.fetchall():
-                ok = bool(pw_hash and pw_salt and len(pw_hash) >= 64)
-                print(f"  #{sid} {roll_no} ({name}, Room {room_no or '-'}) -> {'scrypt OK' if ok else 'NEEDS SCRYPT RESET'}")
+                fmt = supabase_auth.describe_hash_format(pw_hash or "", pw_salt or "")
+                print(f"  #{sid} {roll_no} ({name}, Room {room_no or '-'}) -> format: {fmt} (salt len: {len(pw_salt or '')})")
 
 
 def main() -> None:
