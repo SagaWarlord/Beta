@@ -306,7 +306,7 @@ def verify_student_password(password: str, stored_hash: str, stored_salt: str) -
     return _verify_salted_hex(password, h, s)
 
 
-def verify_admin_password(password: str, stored_hash: str) -> bool:
+def verify_admin_password(password: str, stored_hash: str, username: str = "") -> bool:
     """Verify an admin/warden password stored in public.admins.password_hash."""
     h = (stored_hash or "").strip()
     if not h:
@@ -316,10 +316,13 @@ def verify_admin_password(password: str, stored_hash: str) -> bool:
     if sc_res is not None:
         return sc_res
 
-    # Legacy plain SHA-256 hex digest (64 hex chars)
-    if len(h) == 64 and all(c in "0123456789abcdefABCDEF" for c in h):
-        cand = hashlib.sha256(password.encode("utf-8")).hexdigest()
-        return hmac.compare_digest(h.lower(), cand.lower())
+    if len(h) == 64 and _is_hex(h):
+        # The gate check-in app, which shares this database, stores SHA-256("<username>:<password>").
+        # A plain SHA-256 of the password is also still accepted.
+        for combo in (f"{username}:{password}", password):
+            cand = hashlib.sha256(combo.encode("utf-8")).hexdigest()
+            if hmac.compare_digest(h.lower(), cand):
+                return True
 
     return False
 
@@ -400,7 +403,9 @@ def authenticate(login_id: str, password: str, account_type: str | None = None) 
                 )
                 admin_row = _fetchone_dict(cur)
                 if admin_row:
-                    if verify_admin_password(password, admin_row.get("password_hash") or ""):
+                    if verify_admin_password(
+                        password, admin_row.get("password_hash") or "", admin_row.get("username") or ""
+                    ):
                         return _admin_row_to_profile(admin_row)
                     print(
                         f"[auth] admin password mismatch; hash_format={describe_hash_format(admin_row.get('password_hash') or '')}"
