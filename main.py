@@ -1,12 +1,16 @@
 """Hostel Connect beta. Run from this folder with uvicorn main:app."""
 
-import json, sqlite3, secrets, hashlib, time, io, csv
+import json, sqlite3, secrets, hashlib, time, io, csv, os
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 import supabase_db
+
+BASE_DIR = Path(__file__).resolve().parent
+DIST_DIR = BASE_DIR / "dist"
+SEED_PATH = BASE_DIR / "seed.json"
 
 app = FastAPI(docs_url=None, redoc_url=None)
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -33,7 +37,10 @@ def account(db, uid, name, role, pw):
     )
 
 
-DB = "beta.sqlite"
+DB = os.getenv(
+    "SQLITE_DB_PATH",
+    "/tmp/beta.sqlite" if os.getenv("VERCEL") else str(BASE_DIR / "beta.sqlite"),
+)
 
 
 def connect():
@@ -54,7 +61,7 @@ def initialize():
   """)
         if db.execute("select count(*) from campus").fetchone()[0]:
             return
-        seed = json.loads(Path("seed.json").read_text(encoding="utf-8"))
+        seed = json.loads(SEED_PATH.read_text(encoding="utf-8"))
         d = seed["SEED"]
         for i, r in enumerate(d["students"]):
             r.update(
@@ -474,11 +481,12 @@ def supabase_status():
     return supabase_db.check_connection()
 
 
-@app.get("/")
-@app.get("/scan")
-@app.get("/admin")
-def home():
-    return FileResponse("dist/index.html")
+if (DIST_DIR / "assets").is_dir():
 
+    @app.get("/")
+    @app.get("/scan")
+    @app.get("/admin")
+    def home():
+        return FileResponse(DIST_DIR / "index.html")
 
-app.mount("/assets", StaticFiles(directory="dist/assets"))
+    app.mount("/assets", StaticFiles(directory=DIST_DIR / "assets"))

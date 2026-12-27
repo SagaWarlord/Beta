@@ -1,0 +1,13 @@
+.venv
+__pycache__
+*.py[cod]
+.env
+.env.*
+!.env.example
+beta.sqlite
+beta.sqlite.bak
+Start-Local.cmd
+Start-WiFi.cmd
+test_beta.py
+README.md
+
