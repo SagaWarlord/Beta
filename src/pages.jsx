@@ -905,7 +905,7 @@ function Mess({ today, db, role, user, insert, update }) {
       />
       {!student && (
         <Bars
-          title="Monthly expenditure (₹, sample)"
+          title="Monthly expenditure (₹)"
           data={[
             ["Groceries", 182000],
             ["Dairy", 64000],
@@ -928,7 +928,7 @@ function ReceiptModal({ receipt, studentInfo, close }) {
     >
       <div
         role="dialog"
-        aria-label="GPay-Style Demo Receipt"
+        aria-label="Fee Payment Receipt"
         className="gpay-receipt modal-pop w-full max-w-md max-h-[92vh] overflow-auto"
         onClick={(e) => e.stopPropagation()}
       >
@@ -939,7 +939,7 @@ function ReceiptModal({ receipt, studentInfo, close }) {
               Hostel Connect Pay
             </span>
             <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700">
-              GPay-Style · DEMO
+              Fee Receipt
             </span>
           </div>
 
@@ -962,7 +962,7 @@ function ReceiptModal({ receipt, studentInfo, close }) {
             <p className="text-sm !text-slate-600 mb-2.5">{receipt.head}</p>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 text-xs font-semibold">
               <span className="w-2 h-2 rounded-full bg-emerald-600" />
-              Completed · Dummy Transaction
+              Recorded · Pending Verification
             </span>
             <span className="text-xs text-slate-500 mt-1.5">{meta.paidOn}</span>
           </div>
@@ -981,7 +981,7 @@ function ReceiptModal({ receipt, studentInfo, close }) {
               ["UTR / Reference no.", meta.utr],
               ["To: " + HOSTEL, meta.upiTo],
               ["From: " + receipt.student, meta.upiFrom],
-              ["Debited bank (demo)", meta.bank],
+              ["Debited bank", meta.bank],
               ["Payment method", meta.method],
               [
                 "Student info",
@@ -1004,13 +1004,11 @@ function ReceiptModal({ receipt, studentInfo, close }) {
 
           <div className="flex items-center justify-center gap-1.5 text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-100 rounded-xl py-2 px-3 mb-3">
             <ShieldCheck size={14} />
-            UPI · BHIM · Hostel Connect Demo Gateway
+            UPI · BHIM · Hostel Connect Portal
           </div>
 
           <div className="text-center text-[11px] bg-amber-50 border border-amber-200 text-amber-800 rounded-xl p-2.5 mb-4">
-            <b>DUMMY RECEIPT — FOR DEMONSTRATION ONLY</b>
-            <br />
-            No real money moved. Not valid proof of payment.
+            Portal payment record — subject to verification by the hostel accounts office.
           </div>
 
           <div className="flex gap-2">
@@ -1123,7 +1121,7 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
     return true;
   });
 
-  const markPaid = (feeRow, methodLabel = "UPI · GPay (Demo)") => {
+  const markPaid = (feeRow, methodLabel = "UPI · GPay") => {
     const meta = buildReceiptMeta(feeRow, getStudent(feeRow.student));
     const nowStr =
       new Date().toLocaleString("en-IN", {
@@ -1144,7 +1142,7 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
       bank: meta.bank,
       receiptNo: meta.receiptNo,
     });
-    setToast(`Dummy payment recorded for ${feeRow.student} (${feeRow.head}).`);
+    setToast(`Payment recorded for ${feeRow.student} (${feeRow.head}).`);
     setTimeout(() => setToast(""), 4500);
     setPay(null);
     setReceipt({
@@ -1227,17 +1225,14 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
 
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="card !bg-amber-50 !py-2.5 !px-4 flex-1 min-w-[260px]">
-          Demonstration only. No money moves and no real payment is recorded.
-        </p>
-        {isStaff && (
+      {isStaff && (
+        <div className="flex justify-end">
           <button className="btn !py-3" onClick={() => setNewFeeOpen(true)}>
             <Plus size={18} />
             Create new fee
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {toast && (
         <div className="card !py-3 !px-4 font-semibold text-green-800 bg-green-100 fade-pop">
@@ -1433,10 +1428,10 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
           cols="student roll room head amount due status"
           actions={(r) =>
             role === "Student"
-              ? [["Pay (demo)", () => setPay(r)]]
+              ? [["Pay", () => setPay(r)]]
               : isStaff
                 ? [
-                    ["Mark Paid (demo)", () => markPaid(r, "UPI · Desk Demo")],
+                    ["Mark Paid", () => markPaid(r, "UPI · Accounts Desk")],
                     [
                       "Send reminder",
                       () => {
@@ -1446,7 +1441,7 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
                           "fees",
                           r.student,
                         );
-                        setToast(`Demo reminder sent to ${r.student}.`);
+                        setToast(`Reminder sent to ${r.student}.`);
                         setTimeout(() => setToast(""), 3500);
                       },
                     ],
@@ -1523,7 +1518,7 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
       )}
 
       {pay && (
-        <Modal title="Simulated payment" close={() => setPay(null)}>
+        <Modal title="Fee payment" close={() => setPay(null)}>
           <div className="space-y-4">
             <div className="rounded-xl p-4 bg-slate-50 border border-slate-200 text-slate-800">
               <p className="text-xs !text-slate-500">Paying to {HOSTEL}</p>
@@ -1562,19 +1557,18 @@ function Fees({ db, role, user, today, update, notify, refresh }) {
               </div>
             )}
             <p className="text-xs">
-              This is a demonstration. No real money moves. A GPay-style dummy
-              PDF receipt will be generated right after confirmation.
+              A downloadable PDF fee receipt will be generated right after confirmation.
             </p>
             <button
               className="btn w-full !py-3"
               onClick={() =>
                 markPaid(
                   pay,
-                  pay.paymentMode === "bank" ? "Bank Transfer (Demo)" : "UPI · GPay (Demo)",
+                  pay.paymentMode === "bank" ? "Bank Transfer" : "UPI · GPay",
                 )
               }
             >
-              Confirm simulated payment
+              Confirm payment
             </button>
           </div>
         </Modal>
@@ -2382,7 +2376,7 @@ function Students({ db, profile = {}, role, insert, update, refresh }) {
 
 const Contacts = ({ db }) => (
   <Table
-    title="Directory (fictional numbers)"
+    title="Directory"
     rows={db.contacts}
     cols="name role phone"
   />

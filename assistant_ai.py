@@ -519,7 +519,7 @@ def _local_live_answer(
         sources.append("Campus Directory")
         contacts = out_db.get("contacts") or []
         if contacts:
-            parts.append("**Contacts (Demo Directory):**\n" + "\n".join(f"• {c.get('name')} ({c.get('role')}): {c.get('phone')}" for c in contacts[:8]))
+            parts.append("**Contacts Directory:**\n" + "\n".join(f"• {c.get('name')} ({c.get('role')}): {c.get('phone')}" for c in contacts[:8]))
 
     # 8. Students IN/OUT count for warden
     if role != "Student" and re.search(r"student|resident|out|in\b|unallocat", ql) and "Live Profile" not in sources:

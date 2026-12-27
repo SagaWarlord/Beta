@@ -27,7 +27,7 @@ export const MODULES = [
 const common = ["", "notices", "contacts", "assistant"];
 export const ACCESS = {
   Student: MODULES.map((m) => m[0]).filter(
-    (k) => k !== "gate" && k !== "hostel-gate" && k !== "students",
+    (k) => k !== "gate" && k !== "hostel-gate" && k !== "students" && k !== "hostel",
   ),
   Warden: MODULES.map((m) => m[0]).filter((k) => k !== "gate"),
   Administrator: MODULES.map((m) => m[0]).filter((k) => k !== "gate"),

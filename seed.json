@@ -969,11 +969,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-02 10:12",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120441373",
         "utr": "636120441373",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 1419",
-        "receiptNo": "HC-DEMO-0003"
+        "receiptNo": "HC-RCPT-0003"
       },
       {
         "id": 4,
@@ -983,11 +983,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-01 14:20",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636120455164",
         "utr": "636120455164",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 1492",
-        "receiptNo": "HC-DEMO-0004"
+        "receiptNo": "HC-RCPT-0004"
       },
       {
         "id": 5,
@@ -1005,11 +1005,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-11 11:13",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636120482746",
         "utr": "636120482746",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 1638",
-        "receiptNo": "HC-DEMO-0006"
+        "receiptNo": "HC-RCPT-0006"
       },
       {
         "id": 7,
@@ -1019,11 +1019,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-13 15:22",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120496537",
         "utr": "636120496537",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 1711",
-        "receiptNo": "HC-DEMO-0007"
+        "receiptNo": "HC-RCPT-0007"
       },
       {
         "id": 8,
@@ -1033,11 +1033,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-03 10:17",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636120510328",
         "utr": "636120510328",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 1784",
-        "receiptNo": "HC-DEMO-0008"
+        "receiptNo": "HC-RCPT-0008"
       },
       {
         "id": 9,
@@ -1047,11 +1047,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-02 14:24",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636120524119",
         "utr": "636120524119",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 1857",
-        "receiptNo": "HC-DEMO-0009"
+        "receiptNo": "HC-RCPT-0009"
       },
       {
         "id": 10,
@@ -1077,11 +1077,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-04 10:22",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636120565492",
         "utr": "636120565492",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 2076",
-        "receiptNo": "HC-DEMO-0012"
+        "receiptNo": "HC-RCPT-0012"
       },
       {
         "id": 13,
@@ -1107,11 +1107,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-05 10:27",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120606865",
         "utr": "636120606865",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 2295",
-        "receiptNo": "HC-DEMO-0015"
+        "receiptNo": "HC-RCPT-0015"
       },
       {
         "id": 16,
@@ -1121,11 +1121,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-04 14:32",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636120620656",
         "utr": "636120620656",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 2368",
-        "receiptNo": "HC-DEMO-0016"
+        "receiptNo": "HC-RCPT-0016"
       },
       {
         "id": 17,
@@ -1135,11 +1135,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-14 11:22",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636120634447",
         "utr": "636120634447",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 2441",
-        "receiptNo": "HC-DEMO-0017"
+        "receiptNo": "HC-RCPT-0017"
       },
       {
         "id": 18,
@@ -1157,11 +1157,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-06 10:32",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120662029",
         "utr": "636120662029",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 2587",
-        "receiptNo": "HC-DEMO-0019"
+        "receiptNo": "HC-RCPT-0019"
       },
       {
         "id": 20,
@@ -1171,11 +1171,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-05 14:36",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636120675820",
         "utr": "636120675820",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 2660",
-        "receiptNo": "HC-DEMO-0020"
+        "receiptNo": "HC-RCPT-0020"
       },
       {
         "id": 21,
@@ -1185,11 +1185,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-15 11:25",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636120689611",
         "utr": "636120689611",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 2733",
-        "receiptNo": "HC-DEMO-0021"
+        "receiptNo": "HC-RCPT-0021"
       },
       {
         "id": 22,
@@ -1199,11 +1199,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-17 15:50",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636120703402",
         "utr": "636120703402",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 2806",
-        "receiptNo": "HC-DEMO-0022"
+        "receiptNo": "HC-RCPT-0022"
       },
       {
         "id": 23,
@@ -1213,11 +1213,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-07 10:37",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120717193",
         "utr": "636120717193",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 2879",
-        "receiptNo": "HC-DEMO-0023"
+        "receiptNo": "HC-RCPT-0023"
       },
       {
         "id": 24,
@@ -1235,11 +1235,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-18 15:17",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636120744775",
         "utr": "636120744775",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 3025",
-        "receiptNo": "HC-DEMO-0025"
+        "receiptNo": "HC-RCPT-0025"
       },
       {
         "id": 26,
@@ -1249,11 +1249,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-08 10:42",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636120758566",
         "utr": "636120758566",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 3098",
-        "receiptNo": "HC-DEMO-0026"
+        "receiptNo": "HC-RCPT-0026"
       },
       {
         "id": 27,
@@ -1263,11 +1263,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-02 14:44",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120772357",
         "utr": "636120772357",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 3171",
-        "receiptNo": "HC-DEMO-0027"
+        "receiptNo": "HC-RCPT-0027"
       },
       {
         "id": 28,
@@ -1285,11 +1285,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-17 11:31",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636120799939",
         "utr": "636120799939",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 3317",
-        "receiptNo": "HC-DEMO-0029"
+        "receiptNo": "HC-RCPT-0029"
       },
       {
         "id": 30,
@@ -1307,11 +1307,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-09 10:47",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120827521",
         "utr": "636120827521",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 3463",
-        "receiptNo": "HC-DEMO-0031"
+        "receiptNo": "HC-RCPT-0031"
       },
       {
         "id": 32,
@@ -1321,11 +1321,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-03 14:48",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636120841312",
         "utr": "636120841312",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 3536",
-        "receiptNo": "HC-DEMO-0032"
+        "receiptNo": "HC-RCPT-0032"
       },
       {
         "id": 33,
@@ -1343,11 +1343,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-20 15:31",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636120868894",
         "utr": "636120868894",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 3682",
-        "receiptNo": "HC-DEMO-0034"
+        "receiptNo": "HC-RCPT-0034"
       },
       {
         "id": 35,
@@ -1357,11 +1357,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-02 10:52",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120882685",
         "utr": "636120882685",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 3755",
-        "receiptNo": "HC-DEMO-0035"
+        "receiptNo": "HC-RCPT-0035"
       },
       {
         "id": 36,
@@ -1387,11 +1387,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-03 10:12",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636120924058",
         "utr": "636120924058",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 3974",
-        "receiptNo": "HC-DEMO-0038"
+        "receiptNo": "HC-RCPT-0038"
       },
       {
         "id": 39,
@@ -1401,11 +1401,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-05 14:21",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120937849",
         "utr": "636120937849",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 4047",
-        "receiptNo": "HC-DEMO-0039"
+        "receiptNo": "HC-RCPT-0039"
       },
       {
         "id": 40,
@@ -1415,11 +1415,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-20 11:40",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636120951640",
         "utr": "636120951640",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 4120",
-        "receiptNo": "HC-DEMO-0040"
+        "receiptNo": "HC-RCPT-0040"
       },
       {
         "id": 41,
@@ -1429,11 +1429,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-22 15:45",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636120965431",
         "utr": "636120965431",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 4193",
-        "receiptNo": "HC-DEMO-0041"
+        "receiptNo": "HC-RCPT-0041"
       },
       {
         "id": 42,
@@ -1443,11 +1443,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-04 10:17",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636120979222",
         "utr": "636120979222",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 4266",
-        "receiptNo": "HC-DEMO-0042"
+        "receiptNo": "HC-RCPT-0042"
       },
       {
         "id": 43,
@@ -1457,11 +1457,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-01 14:25",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636120993013",
         "utr": "636120993013",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 4339",
-        "receiptNo": "HC-DEMO-0043"
+        "receiptNo": "HC-RCPT-0043"
       },
       {
         "id": 44,
@@ -1479,11 +1479,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-23 15:52",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121020595",
         "utr": "636121020595",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 4485",
-        "receiptNo": "HC-DEMO-0045"
+        "receiptNo": "HC-RCPT-0045"
       },
       {
         "id": 46,
@@ -1493,11 +1493,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-05 10:22",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121034386",
         "utr": "636121034386",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 4558",
-        "receiptNo": "HC-DEMO-0046"
+        "receiptNo": "HC-RCPT-0046"
       },
       {
         "id": 47,
@@ -1507,11 +1507,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-22 11:46",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636121048177",
         "utr": "636121048177",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 4631",
-        "receiptNo": "HC-DEMO-0047"
+        "receiptNo": "HC-RCPT-0047"
       },
       {
         "id": 48,
@@ -1521,11 +1521,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-24 15:19",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121061968",
         "utr": "636121061968",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 4704",
-        "receiptNo": "HC-DEMO-0048"
+        "receiptNo": "HC-RCPT-0048"
       },
       {
         "id": 49,
@@ -1535,11 +1535,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-06 10:27",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121075759",
         "utr": "636121075759",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 4777",
-        "receiptNo": "HC-DEMO-0049"
+        "receiptNo": "HC-RCPT-0049"
       },
       {
         "id": 50,
@@ -1549,11 +1549,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-03 14:33",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121089550",
         "utr": "636121089550",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 4850",
-        "receiptNo": "HC-DEMO-0050"
+        "receiptNo": "HC-RCPT-0050"
       },
       {
         "id": 51,
@@ -1563,11 +1563,11 @@
         "due": "2027-01-15",
         "status": "Paid",
         "paidOn": "2026-12-20 09:42",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636121103341",
         "utr": "636121103341",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 4923",
-        "receiptNo": "HC-DEMO-0051"
+        "receiptNo": "HC-RCPT-0051"
       },
       {
         "id": 52,
@@ -1593,11 +1593,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-07 10:32",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121144714",
         "utr": "636121144714",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 5142",
-        "receiptNo": "HC-DEMO-0054"
+        "receiptNo": "HC-RCPT-0054"
       },
       {
         "id": 55,
@@ -1607,11 +1607,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-04 14:37",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636121158505",
         "utr": "636121158505",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 5215",
-        "receiptNo": "HC-DEMO-0055"
+        "receiptNo": "HC-RCPT-0055"
       },
       {
         "id": 56,
@@ -1621,11 +1621,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-24 11:52",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121172296",
         "utr": "636121172296",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 5288",
-        "receiptNo": "HC-DEMO-0056"
+        "receiptNo": "HC-RCPT-0056"
       },
       {
         "id": 57,
@@ -1643,11 +1643,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-08 10:37",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121199878",
         "utr": "636121199878",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 5434",
-        "receiptNo": "HC-DEMO-0058"
+        "receiptNo": "HC-RCPT-0058"
       },
       {
         "id": 59,
@@ -1665,11 +1665,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-13 15:40",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121227460",
         "utr": "636121227460",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 5580",
-        "receiptNo": "HC-DEMO-0060"
+        "receiptNo": "HC-RCPT-0060"
       },
       {
         "id": 61,
@@ -1679,11 +1679,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-09 10:42",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121241251",
         "utr": "636121241251",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 5653",
-        "receiptNo": "HC-DEMO-0061"
+        "receiptNo": "HC-RCPT-0061"
       },
       {
         "id": 62,
@@ -1693,11 +1693,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-01 14:45",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121255042",
         "utr": "636121255042",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 5726",
-        "receiptNo": "HC-DEMO-0062"
+        "receiptNo": "HC-RCPT-0062"
       },
       {
         "id": 63,
@@ -1707,11 +1707,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-10 11:13",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636121268833",
         "utr": "636121268833",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 5799",
-        "receiptNo": "HC-DEMO-0063"
+        "receiptNo": "HC-RCPT-0063"
       },
       {
         "id": 64,
@@ -1721,11 +1721,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-14 15:47",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121282624",
         "utr": "636121282624",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 5872",
-        "receiptNo": "HC-DEMO-0064"
+        "receiptNo": "HC-RCPT-0064"
       },
       {
         "id": 65,
@@ -1735,11 +1735,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-02 10:47",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121296415",
         "utr": "636121296415",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 5945",
-        "receiptNo": "HC-DEMO-0065"
+        "receiptNo": "HC-RCPT-0065"
       },
       {
         "id": 66,
@@ -1749,11 +1749,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-02 14:49",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121310206",
         "utr": "636121310206",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 6018",
-        "receiptNo": "HC-DEMO-0066"
+        "receiptNo": "HC-RCPT-0066"
       },
       {
         "id": 67,
@@ -1779,11 +1779,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-03 10:52",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121351579",
         "utr": "636121351579",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 6237",
-        "receiptNo": "HC-DEMO-0069"
+        "receiptNo": "HC-RCPT-0069"
       },
       {
         "id": 70,
@@ -1793,11 +1793,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-12 11:19",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121365370",
         "utr": "636121365370",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 6310",
-        "receiptNo": "HC-DEMO-0070"
+        "receiptNo": "HC-RCPT-0070"
       },
       {
         "id": 71,
@@ -1815,11 +1815,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-04 10:12",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121392952",
         "utr": "636121392952",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 6456",
-        "receiptNo": "HC-DEMO-0072"
+        "receiptNo": "HC-RCPT-0072"
       },
       {
         "id": 73,
@@ -1829,11 +1829,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-04 14:22",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121406743",
         "utr": "636121406743",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 6529",
-        "receiptNo": "HC-DEMO-0073"
+        "receiptNo": "HC-RCPT-0073"
       },
       {
         "id": 74,
@@ -1859,11 +1859,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-17 15:28",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121448116",
         "utr": "636121448116",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 6748",
-        "receiptNo": "HC-DEMO-0076"
+        "receiptNo": "HC-RCPT-0076"
       },
       {
         "id": 77,
@@ -1873,11 +1873,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-05 10:17",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121461907",
         "utr": "636121461907",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 6821",
-        "receiptNo": "HC-DEMO-0077"
+        "receiptNo": "HC-RCPT-0077"
       },
       {
         "id": 78,
@@ -1887,11 +1887,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-05 14:26",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121475698",
         "utr": "636121475698",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 6894",
-        "receiptNo": "HC-DEMO-0078"
+        "receiptNo": "HC-RCPT-0078"
       },
       {
         "id": 79,
@@ -1901,11 +1901,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-14 11:25",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636121489489",
         "utr": "636121489489",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 6967",
-        "receiptNo": "HC-DEMO-0079"
+        "receiptNo": "HC-RCPT-0079"
       },
       {
         "id": 80,
@@ -1923,11 +1923,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-06 10:22",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121517071",
         "utr": "636121517071",
         "bank": "HDFC Bank \u2022\u2022\u2022\u2022 7113",
-        "receiptNo": "HC-DEMO-0081"
+        "receiptNo": "HC-RCPT-0081"
       },
       {
         "id": 82,
@@ -1937,11 +1937,11 @@
         "due": "2027-01-10",
         "status": "Paid",
         "paidOn": "2026-12-15 11:28",
-        "method": "Net Banking (Demo)",
+        "method": "Net Banking",
         "txId": "UPI636121530862",
         "utr": "636121530862",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 7186",
-        "receiptNo": "HC-DEMO-0082"
+        "receiptNo": "HC-RCPT-0082"
       },
       {
         "id": 83,
@@ -1951,11 +1951,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-19 15:42",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636121544653",
         "utr": "636121544653",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 7259",
-        "receiptNo": "HC-DEMO-0083"
+        "receiptNo": "HC-RCPT-0083"
       },
       {
         "id": 84,
@@ -1965,11 +1965,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-07 10:27",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121558444",
         "utr": "636121558444",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 7332",
-        "receiptNo": "HC-DEMO-0084"
+        "receiptNo": "HC-RCPT-0084"
       },
       {
         "id": 85,
@@ -1979,11 +1979,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-02 14:34",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121572235",
         "utr": "636121572235",
         "bank": "State Bank of India \u2022\u2022\u2022\u2022 7405",
-        "receiptNo": "HC-DEMO-0085"
+        "receiptNo": "HC-RCPT-0085"
       },
       {
         "id": 86,
@@ -2001,11 +2001,11 @@
         "due": "2027-01-05",
         "status": "Paid",
         "paidOn": "2026-12-20 15:49",
-        "method": "UPI \u00b7 Paytm (Demo)",
+        "method": "UPI \u00b7 Paytm",
         "txId": "UPI636121599817",
         "utr": "636121599817",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 7551",
-        "receiptNo": "HC-DEMO-0087"
+        "receiptNo": "HC-RCPT-0087"
       },
       {
         "id": 88,
@@ -2015,11 +2015,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-08 10:32",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121613608",
         "utr": "636121613608",
         "bank": "Axis Bank \u2022\u2022\u2022\u2022 7624",
-        "receiptNo": "HC-DEMO-0088"
+        "receiptNo": "HC-RCPT-0088"
       },
       {
         "id": 89,
@@ -2029,11 +2029,11 @@
         "due": "2026-10-05",
         "status": "Paid",
         "paidOn": "2026-10-03 14:38",
-        "method": "UPI \u00b7 PhonePe (Demo)",
+        "method": "UPI \u00b7 PhonePe",
         "txId": "UPI636121627399",
         "utr": "636121627399",
         "bank": "Punjab National Bank \u2022\u2022\u2022\u2022 7697",
-        "receiptNo": "HC-DEMO-0089"
+        "receiptNo": "HC-RCPT-0089"
       },
       {
         "id": 90,
@@ -2059,11 +2059,11 @@
         "due": "2026-07-10",
         "status": "Paid",
         "paidOn": "2026-07-09 10:37",
-        "method": "UPI \u00b7 GPay (Demo)",
+        "method": "UPI \u00b7 GPay",
         "txId": "UPI636121668772",
         "utr": "636121668772",
         "bank": "ICICI Bank \u2022\u2022\u2022\u2022 7916",
-        "receiptNo": "HC-DEMO-0092"
+        "receiptNo": "HC-RCPT-0092"
       }
     ],
     "notices": [
