@@ -46,6 +46,7 @@ const ICONS = [
 ];
 import { Gate, api, pending } from "./Gate";
 import { ScanLine, ArrowUpRight } from "lucide-react";
+import mmmutImg from "./MMMUT.webp";
 const gateRoles = ["Security Guard"];
 const choices = {
   Student: "CS101",
@@ -64,12 +65,17 @@ function Login({ done }) {
     <main className="welcome">
       <ThemeButton className="corner" />
       <div className="loginbox">
-        <div className="intro">
-          <strong>
+        <div
+          className="intro login-intro"
+          style={{ "--login-bg": `url(${mmmutImg})` }}
+        >
+          <strong className="login-brand">
             <Building2 /> Hostel Connect
           </strong>
-          <h1>MMMUT</h1>
-          <p>{COLLEGE}</p>
+          <div className="login-caption">
+            <h1>MMMUT</h1>
+            <p>{COLLEGE}</p>
+          </div>
         </div>
         <form
           className="space-y-5"
